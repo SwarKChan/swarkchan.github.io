@@ -1,0 +1,3054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json">
+  <title>Canopy</title>
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — WARM PAPER LIGHT (DEFAULT) & CALM DARK
+       ============================================================ */
+    :root {
+      --bg: #F7F4EE;
+      --surface: #FFFDF9;
+      --surface-subtle: #F0ECE3;
+      --surface-hover: #EAE4D7;
+      --border: #E6E0D4;
+      --text: #2D2B27;
+      --muted: #6E695F;
+      --accent: #52796F;
+      --accent-hover: #42635A;
+      --accent-soft: #E5ECE9;
+      --accent-text: #2F4F47;
+      --clay: #B56556;
+      --clay-soft: #F4E6E2;
+      --amber: #C69249;
+      --amber-soft: #F7EEDF;
+      --sky-meadow: #E8F0EB;
+      --ground-meadow: #D9E4DA;
+      --ground-deep: #C7D6C8;
+
+      /* Low-saturation subject/tier tags */
+      --tag-sanskrit-bg: #F3E4E1; --tag-sanskrit-fg: #87473C;
+      --tag-it-bg: #E2EAF0;       --tag-it-fg: #35566E;
+      --tag-maths-bg: #E3EDE6;    --tag-maths-fg: #345C46;
+      --tag-science-bg: #DFEDED;  --tag-science-fg: #2D5C5C;
+      --tag-sst-bg: #F4ECDC;      --tag-sst-fg: #7A5824;
+      --tag-english-bg: #ECE7F2;  --tag-english-fg: #584570;
+      --tag-rest-bg: #EAE7E1;     --tag-rest-fg: #59554E;
+
+      --shadow-sm: 0 1px 3px rgba(45, 43, 39, 0.05);
+      --shadow-md: 0 8px 24px rgba(45, 43, 39, 0.09);
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1B1F1D;
+      --surface: #242A27;
+      --surface-subtle: #2B332F;
+      --surface-hover: #333C37;
+      --border: #323A36;
+      --text: #E6E2D8;
+      --muted: #9BA19B;
+      --accent: #84A98C;
+      --accent-hover: #98BA9F;
+      --accent-soft: rgba(132, 169, 140, 0.16);
+      --accent-text: #B4D1B9;
+      --clay: #CF8374;
+      --clay-soft: rgba(207, 131, 116, 0.16);
+      --amber: #D6A865;
+      --amber-soft: rgba(214, 168, 101, 0.16);
+      --sky-meadow: #202825;
+      --ground-meadow: #26312C;
+      --ground-deep: #1E2723;
+
+      --tag-sanskrit-bg: rgba(181, 101, 86, 0.22); --tag-sanskrit-fg: #E6B5AB;
+      --tag-it-bg: rgba(98, 138, 168, 0.22);       --tag-it-fg: #B1CFE6;
+      --tag-maths-bg: rgba(132, 169, 140, 0.20);   --tag-maths-fg: #B4D4BA;
+      --tag-science-bg: rgba(94, 158, 158, 0.22);  --tag-science-fg: #A8D6D6;
+      --tag-sst-bg: rgba(198, 146, 73, 0.22);      --tag-sst-fg: #E5C796;
+      --tag-english-bg: rgba(154, 134, 186, 0.22); --tag-english-fg: #CFC2E3;
+      --tag-rest-bg: rgba(155, 161, 155, 0.16);    --tag-rest-fg: #C5CAC4;
+
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 15px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 16px 64px;
+    }
+
+    /* ============================================================
+       STICKY HEADER & COMPANION CARD
+       ============================================================ */
+    .header-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      padding: 12px 0 10px;
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .companion-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-trigger {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 6px 12px 6px 7px;
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      transition: border-color 0.18s ease, transform 0.15s ease;
+      max-width: 100%;
+    }
+    .avatar-trigger:hover { border-color: var(--accent); }
+    .avatar-mini {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex: 0 0 44px;
+      overflow: hidden;
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar-mini svg { width: 44px; height: 44px; display: block; }
+    .greeting-meta { min-width: 0; }
+    .greeting-line {
+      font-size: 0.94rem;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .lv-chip {
+      font-size: 0.68rem;
+      font-weight: 650;
+      padding: 1.5px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      white-space: nowrap;
+      transition: transform 0.25s ease;
+    }
+    @keyframes lvBounce {
+      0%, 100% { transform: scale(1); }
+      40% { transform: scale(1.16); }
+      70% { transform: scale(0.96); }
+    }
+    .lv-chip.bounce { animation: lvBounce 0.55s ease; }
+    .xp-mini-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .xp-mini-track {
+      width: 96px;
+      height: 5px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+    .xp-mini-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: var(--radius-pill);
+      transition: width 0.3s ease;
+    }
+    .xp-mini-text {
+      font-size: 0.7rem;
+      font-weight: 550;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .evo-next-pill {
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--amber);
+      background: var(--amber-soft);
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Live Mini-Timer Pill */
+    .mini-timer-pill {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      border: 1px solid rgba(82, 121, 111, 0.3);
+      color: var(--accent-text);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .mini-timer-pill.visible { display: inline-flex; }
+    .mini-timer-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .mini-timer-pill.paused .mini-timer-dot { background: var(--amber); }
+    .mini-timer-action {
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-pill);
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--surface-subtle); }
+    .icon-btn svg {
+      width: 17px; height: 17px;
+      stroke: var(--text); fill: none;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .sub-greeting {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .sub-oneliner { color: var(--text); opacity: 0.82; }
+    .sub-date-meta { font-weight: 550; white-space: nowrap; }
+
+    /* 5-Tab Bar */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ============================================================
+       TRACKER STRIPS & SHARED CARDS
+       ============================================================ */
+    .panel {
+      margin: 16px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tracker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tracker-label {
+      font-size: 0.74rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .chip-action {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      transition: border-color 0.15s ease;
+    }
+    .chip-action:hover { border-color: var(--accent); }
+    .chip-action.accent {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    .strip-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+
+    .day-chip, .week-chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      text-align: center;
+      min-width: 54px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .week-chip { min-width: 92px; padding: 7px 10px; }
+    .day-chip.complete, .week-chip.complete { background: var(--accent-soft); border-color: rgba(82,121,111,0.35); }
+    .day-chip.partial, .week-chip.partial { background: var(--surface); border-color: rgba(82,121,111,0.28); }
+    .day-chip.is-today, .week-chip.is-current { box-shadow: 0 0 0 1.5px var(--accent); }
+    .day-chip.selected, .week-chip.selected {
+      background: var(--accent); border-color: var(--accent); color: #FFF;
+    }
+    .day-chip.selected .chip-sub, .week-chip.selected .chip-sub,
+    .day-chip.selected .chip-ratio, .week-chip.selected .chip-ratio { color: rgba(255,255,255,0.86); }
+    .chip-sub { display: block; font-size: 0.65rem; color: var(--muted); line-height: 1.1; }
+    .chip-num { display: block; font-size: 0.85rem; font-weight: 650; margin: 2px 0; line-height: 1.15; }
+    .chip-ratio { display: block; font-size: 0.63rem; color: var(--muted); margin-bottom: 3px; }
+    .mini-bar { height: 3px; width: 100%; background: var(--border); border-radius: var(--radius-pill); overflow: hidden; }
+    .day-chip.selected .mini-bar, .week-chip.selected .mini-bar { background: rgba(255,255,255,0.3); }
+    .mini-bar-fill { height: 100%; background: var(--accent); border-radius: var(--radius-pill); }
+    .day-chip.selected .mini-bar-fill, .week-chip.selected .mini-bar-fill { background: #FFF; }
+
+    /* All 51 Days Grouped Mini-Grid */
+    .all-days-wrap {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .all-days-wrap.open { display: block; }
+    .month-heading {
+      font-size: 0.72rem; font-weight: 650; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--muted); margin: 10px 0 6px;
+    }
+    .month-heading:first-child { margin-top: 0; }
+    .all-days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      gap: 6px;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-head { padding: 15px 18px 13px; border-bottom: 1px solid var(--border); }
+    .card-head-row {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .card-title-line { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .card-title { margin: 0; font-size: 1.02rem; font-weight: 650; letter-spacing: -0.015em; }
+    .card-subtitle { margin: 3px 0 0; font-size: 0.82rem; color: var(--muted); }
+    .phase-badge {
+      font-size: 0.68rem; font-weight: 650; padding: 2px 8px;
+      border-radius: var(--radius-pill); background: var(--surface-subtle);
+      color: var(--muted); border: 1px solid var(--border);
+    }
+
+    /* 3-State Mode Toggle: Home | School | Busy */
+    .mode-toggle {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .mode-btn {
+      border: none; background: transparent;
+      padding: 4px 9px; border-radius: var(--radius-pill);
+      font-size: 0.72rem; font-weight: 600; color: var(--muted);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .mode-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+    .progress-row { display: flex; align-items: center; gap: 10px; margin-top: 11px; }
+    .progress-track { flex: 1; height: 5px; background: var(--surface-subtle); border-radius: var(--radius-pill); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: var(--radius-pill); transition: width 0.25s ease; }
+    .progress-text { font-size: 0.74rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+
+    .mode-banner {
+      margin-top: 9px; padding: 6px 10px; border-radius: var(--radius-sm);
+      background: var(--surface-subtle); font-size: 0.78rem; color: var(--muted);
+    }
+
+    /* ============================================================
+       TWO-ZONE CHECKLIST ROWS & INLINE INFO BOX
+       ============================================================ */
+    .task-list { display: flex; flex-direction: column; }
+    .task-item { border-bottom: 1px solid var(--border); }
+    .task-item:last-child { border-bottom: none; }
+    .task-item.soft-dim { opacity: 0.76; }
+    .task-row {
+      display: flex; align-items: flex-start; gap: 8px;
+      padding: 11px 14px 11px 16px;
+      transition: background-color 0.15s ease;
+    }
+    .task-row:hover { background: var(--surface-subtle); }
+    .task-main {
+      flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 12px;
+      background: none; border: none; padding: 2px 0; text-align: left;
+    }
+    .checkbox-ui {
+      width: 22px; height: 22px; flex: 0 0 22px; border-radius: 7px;
+      border: 1.6px solid var(--muted); background: transparent;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-top: 1px; transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .checkbox-ui svg {
+      width: 13px; height: 13px; stroke: #FFF; fill: none;
+      stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+      opacity: 0; transition: opacity 0.15s ease;
+    }
+    .task-item.done .checkbox-ui { background: var(--accent); border-color: var(--accent); }
+    .task-item.done .checkbox-ui svg { opacity: 1; }
+    .task-content { flex: 1; min-width: 0; transition: opacity 0.18s ease; }
+    .task-item.done .task-content { opacity: 0.46; }
+    .task-item.done .task-label { text-decoration: line-through; text-decoration-thickness: 1.4px; }
+
+    .task-meta { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 3px; }
+    .tag { font-size: 0.68rem; font-weight: 600; padding: 1.5px 7px; border-radius: var(--radius-pill); }
+    .tag-sanskrit { background: var(--tag-sanskrit-bg); color: var(--tag-sanskrit-fg); }
+    .tag-it       { background: var(--tag-it-bg); color: var(--tag-it-fg); }
+    .tag-maths    { background: var(--tag-maths-bg); color: var(--tag-maths-fg); }
+    .tag-science  { background: var(--tag-science-bg); color: var(--tag-science-fg); }
+    .tag-sst      { background: var(--tag-sst-bg); color: var(--tag-sst-fg); }
+    .tag-english  { background: var(--tag-english-bg); color: var(--tag-english-fg); }
+    .tag-rest     { background: var(--tag-rest-bg); color: var(--tag-rest-fg); }
+    .xp-pill {
+      font-size: 0.67rem; font-weight: 600; color: var(--muted);
+      background: var(--surface-subtle); padding: 1px 6px; border-radius: var(--radius-pill);
+    }
+    .opt-note { font-size: 0.67rem; font-weight: 600; color: var(--amber); }
+    .task-label { display: block; font-size: 0.93rem; font-weight: 500; color: var(--text); line-height: 1.38; }
+
+    .info-btn {
+      flex: 0 0 32px; width: 32px; height: 32px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); font-size: 0.82rem; font-weight: 650;
+      font-style: italic; font-family: Georgia, serif;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .info-btn:hover, .info-btn[aria-expanded="true"] {
+      background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text);
+    }
+
+    .info-box {
+      display: none; margin: 0 16px 13px 50px; padding: 11px 13px;
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: var(--radius-md); font-size: 0.84rem; line-height: 1.48;
+    }
+    .info-box.open { display: block; }
+    .method-badge {
+      display: inline-block; font-size: 0.7rem; font-weight: 650;
+      padding: 2px 8px; border-radius: var(--radius-pill);
+      background: var(--accent-soft); color: var(--accent-text); margin-bottom: 6px;
+    }
+    .info-box p { margin: 0 0 5px; }
+    .info-box p:last-child { margin-bottom: 0; }
+    .info-tip { color: var(--muted); font-size: 0.8rem; border-top: 1px dashed var(--border); padding-top: 6px; margin-top: 6px !important; }
+
+    /* Optional Side-Quest Footer inside Day Card */
+    .sidequest-zone {
+      border-top: 1px dashed var(--border);
+      background: var(--surface-subtle);
+      padding: 10px 14px 12px;
+    }
+    .sidequest-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 6px;
+    }
+    .sq-badge {
+      font-size: 0.66rem; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .sq-shuffle {
+      border: 1px solid var(--border); background: var(--surface);
+      border-radius: var(--radius-pill); padding: 2px 8px;
+      font-size: 0.7rem; font-weight: 600; color: var(--muted);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .sq-shuffle:hover { border-color: var(--accent); color: var(--text); }
+    .sq-card {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 9px 11px;
+    }
+    .sq-card.done { opacity: 0.55; }
+    .sq-card.done .sq-title { text-decoration: line-through; }
+    .sq-main {
+      flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 10px;
+      border: none; background: none; padding: 0; text-align: left;
+    }
+    .sq-title { display: block; font-size: 0.87rem; font-weight: 550; line-height: 1.35; }
+    .sq-sub { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .busy-sq-note {
+      font-size: 0.8rem; color: var(--muted); display: flex; align-items: center;
+      justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .link-btn {
+      border: none; background: none; padding: 0; color: var(--accent-text);
+      font-size: 0.78rem; font-weight: 600; text-decoration: underline;
+    }
+
+    /* Phases Menu */
+    .phase-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 14px; }
+    .phase-menu-btn {
+      border: 1px solid var(--border); background: var(--surface);
+      border-radius: var(--radius-md); padding: 10px 8px; text-align: center;
+    }
+    .phase-menu-btn.active { background: var(--accent-soft); border-color: var(--accent); }
+    .phase-menu-title { display: block; font-size: 0.88rem; font-weight: 650; }
+    .phase-menu-btn.active .phase-menu-title { color: var(--accent-text); }
+    .phase-menu-dates { display: block; font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .group-label {
+      padding: 9px 18px 6px; font-size: 0.72rem; font-weight: 650;
+      text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+      background: var(--surface-subtle); border-bottom: 1px solid var(--border);
+    }
+
+    /* ============================================================
+       FOREST TAB (TIMER + LIVING GROVE)
+       ============================================================ */
+    .forest-timer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      margin: 16px 0;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+    }
+    .tree-stage-ring {
+      width: 196px; height: 196px; margin: 8px auto 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 42%, var(--sky-meadow) 0%, var(--ground-meadow) 100%);
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .tree-stage-ring svg { width: 168px; height: 168px; }
+    .timer-readout {
+      font-size: 2.35rem; font-weight: 700; letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums; line-height: 1.1;
+    }
+    .timer-status-text { font-size: 0.82rem; color: var(--muted); margin: 4px 0 14px; }
+
+    .seg-row {
+      display: inline-flex; background: var(--surface-subtle);
+      border: 1px solid var(--border); border-radius: var(--radius-pill);
+      padding: 3px; gap: 2px; margin-bottom: 12px;
+    }
+    .seg-btn {
+      border: none; background: transparent; padding: 5px 14px;
+      border-radius: var(--radius-pill); font-size: 0.8rem; font-weight: 600; color: var(--muted);
+    }
+    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+    .pill-row {
+      display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px;
+    }
+    .opt-pill {
+      border: 1px solid var(--border); background: var(--bg);
+      padding: 5px 11px; border-radius: var(--radius-pill);
+      font-size: 0.78rem; font-weight: 600; color: var(--text);
+    }
+    .opt-pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+    .opt-pill.locked { opacity: 0.55; cursor: not-allowed; }
+
+    .timer-slider-wrap {
+      max-width: 280px; margin: 0 auto 12px;
+      display: flex; align-items: center; gap: 10px; font-size: 0.78rem; color: var(--muted);
+    }
+    .timer-slider-wrap input[type="range"] { flex: 1; accent-color: var(--accent); }
+
+    .timer-controls {
+      display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 10px;
+    }
+    .btn-primary {
+      border: none; background: var(--accent); color: #FFF;
+      padding: 10px 22px; border-radius: var(--radius-pill);
+      font-size: 0.9rem; font-weight: 650;
+      transition: background-color 0.15s ease;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      border: 1px solid var(--border); background: var(--surface-subtle);
+      color: var(--text); padding: 10px 18px; border-radius: var(--radius-pill);
+      font-size: 0.88rem; font-weight: 600;
+    }
+    .btn-clay {
+      border: none; background: var(--clay); color: #FFF;
+      padding: 8px 14px; border-radius: var(--radius-pill);
+      font-size: 0.82rem; font-weight: 600;
+    }
+
+    .sound-bar {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+      font-size: 0.78rem; color: var(--muted);
+    }
+
+    .grove-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 10px; text-align: center;
+    }
+    .stat-val { font-size: 1.08rem; font-weight: 700; display: block; }
+    .stat-lbl { font-size: 0.7rem; color: var(--muted); }
+
+    .grove-meadow {
+      background: linear-gradient(180deg, var(--sky-meadow) 0%, var(--ground-meadow) 42%, var(--ground-deep) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 14px 14px;
+      min-height: 150px;
+    }
+    .grove-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    .grove-tree-btn {
+      border: none; background: transparent; padding: 4px;
+      border-radius: var(--radius-sm); text-align: center;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+    .grove-tree-btn:hover { background: rgba(255,255,255,0.22); transform: translateY(-2px); }
+    .grove-tree-btn svg { width: 52px; height: 56px; display: block; margin: 0 auto; }
+    .grove-tree-cap { font-size: 0.64rem; color: var(--text); opacity: 0.8; display: block; margin-top: 2px; }
+    .grove-empty {
+      text-align: center; padding: 26px 12px; color: var(--muted); font-size: 0.88rem;
+    }
+    .tree-popover {
+      margin-top: 10px; padding: 10px 14px; border-radius: var(--radius-md);
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+
+    /* ============================================================
+       BADGES TAB
+       ============================================================ */
+    .xp-breakdown-row { margin-bottom: 9px; }
+    .xp-breakdown-row:last-child { margin-bottom: 0; }
+    .xp-bd-head { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 3px; }
+    .xp-bd-bar { height: 7px; border-radius: var(--radius-pill); background: var(--surface-subtle); overflow: hidden; }
+    .xp-bd-fill { height: 100%; border-radius: var(--radius-pill); background: var(--accent); }
+    .xp-bd-fill.forest { background: #5B8C75; }
+    .xp-bd-fill.opt { background: var(--amber); }
+    .xp-bd-fill.badge { background: var(--clay); }
+
+    .badge-cat-title {
+      font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--muted); margin: 16px 0 8px;
+    }
+    .badge-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px;
+    }
+    .badge-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px;
+      display: flex; gap: 11px; align-items: flex-start;
+      opacity: 0.68; transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+    .badge-card.unlocked {
+      opacity: 1; border-color: rgba(82, 121, 111, 0.45);
+      box-shadow: var(--shadow-sm);
+    }
+    .badge-emblem {
+      width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px;
+      background: var(--surface-subtle); display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .badge-card.unlocked .badge-emblem { background: var(--accent-soft); }
+    .badge-info { flex: 1; min-width: 0; }
+    .badge-title { font-size: 0.88rem; font-weight: 650; line-height: 1.25; }
+    .badge-desc { font-size: 0.75rem; color: var(--muted); margin: 2px 0 6px; }
+    .badge-prog-row { display: flex; align-items: center; gap: 7px; font-size: 0.69rem; color: var(--muted); }
+    .badge-prog-track { flex: 1; height: 4px; background: var(--surface-subtle); border-radius: var(--radius-pill); overflow: hidden; }
+    .badge-prog-fill { height: 100%; background: var(--accent); border-radius: var(--radius-pill); }
+
+    /* ============================================================
+       MODALS & TOAST
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(20, 23, 21, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); max-width: 480px; width: 100%;
+      max-height: 88vh; overflow-y: auto; padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; font-size: 1.08rem; font-weight: 650; }
+    .avatar-large {
+      width: 112px; height: 112px; margin: 0 auto 10px;
+      border-radius: 50%; background: var(--surface-subtle);
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--border);
+    }
+    .avatar-large svg { width: 104px; height: 104px; }
+    .evo-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+      max-height: 290px; overflow-y: auto; padding-right: 4px;
+    }
+    .evo-tile {
+      border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 8px 6px; text-align: center; background: var(--bg);
+    }
+    .evo-tile.locked { opacity: 0.48; filter: grayscale(0.75); }
+    .evo-tile.current { border-color: var(--accent); background: var(--accent-soft); }
+    .evo-tile svg { width: 52px; height: 52px; display: block; margin: 0 auto 4px; }
+    .evo-tile span { font-size: 0.67rem; font-weight: 600; color: var(--muted); display: block; line-height: 1.25; }
+    .evo-compare {
+      display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0 14px;
+    }
+    .evo-compare-box {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 8px; border-radius: var(--radius-md); background: var(--surface-subtle);
+      border: 1px solid var(--border); width: 122px;
+    }
+    .evo-compare-box.new { border-color: var(--accent); background: var(--accent-soft); }
+    .evo-compare-box svg { width: 88px; height: 88px; }
+    .evo-arrow { font-size: 1.3rem; color: var(--accent); font-weight: 700; }
+
+    .daily-xp-meter {
+      margin: 14px 0 4px;
+      padding: 11px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+    .daily-xp-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; font-size: 0.78rem; margin-bottom: 6px; flex-wrap: wrap;
+    }
+    .roadmap-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;
+      scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+    }
+    .roadmap-node {
+      flex: 0 0 88px; text-align: center; padding: 8px 6px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .roadmap-node.unlocked { border-color: rgba(82,121,111,0.45); background: var(--accent-soft); }
+    .roadmap-node.locked { opacity: 0.55; filter: grayscale(0.7); }
+    .roadmap-node svg { width: 48px; height: 48px; display: block; margin: 0 auto 3px; }
+    .roadmap-node .rn-lv { font-size: 0.7rem; font-weight: 700; display: block; }
+    .roadmap-node .rn-xp { font-size: 0.62rem; color: var(--muted); display: block; }
+    .field-label {
+      display: block; font-size: 0.78rem; font-weight: 650;
+      color: var(--muted); margin: 12px 0 6px;
+    }
+    .text-input {
+      width: 100%; padding: 9px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.9rem; outline: none; transition: border-color 0.15s ease;
+    }
+    .text-input:focus { border-color: var(--accent); }
+    .boards-marker {
+      background: var(--accent-soft); border: 1px solid rgba(82, 121, 111, 0.35);
+      border-radius: var(--radius-lg); padding: 20px 18px; text-align: center;
+    }
+    .boards-marker h3 { margin: 0 0 6px; color: var(--accent-text); font-size: 1.05rem; }
+    .boards-marker p { margin: 0; font-size: 0.86rem; color: var(--text); opacity: 0.88; }
+    .toast-wrap {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 120; display: flex; flex-direction: column; gap: 6px;
+      pointer-events: none; max-width: calc(100vw - 32px);
+    }
+    .toast {
+      background: var(--text); color: var(--bg); padding: 9px 16px;
+      border-radius: var(--radius-pill); font-size: 0.82rem; font-weight: 600;
+      box-shadow: var(--shadow-md); opacity: 0; transform: translateY(8px);
+      transition: opacity 0.22s ease, transform 0.22s ease; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 560px) {
+      .app { padding: 0 12px 56px; }
+      .nav-tab { font-size: 0.74rem; padding: 7px 3px; }
+      .grove-stats { grid-template-columns: repeat(2, 1fr); }
+      .info-box { margin: 0 12px 12px 16px; }
+      .evo-grid { grid-template-columns: repeat(2, 1fr); }
+      .xp-mini-track { width: 72px; }
+      .timer-readout { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header-wrap">
+      <div class="companion-bar">
+        <button type="button" class="avatar-trigger" id="openAvatarBtn" aria-label="Open avatar and progress">
+          <span class="avatar-mini" id="headerAvatar"></span>
+          <span class="greeting-meta">
+            <span class="greeting-line">
+              <span id="greetingText">Good morning, Scholar</span>
+              <span class="lv-chip" id="headerLevelChip">Lv 1 / 50</span>
+              <span class="evo-next-pill" id="headerEvoPill">Evo Lv 5</span>
+            </span>
+            <span class="xp-mini-row">
+              <span class="xp-mini-track"><span class="xp-mini-fill" id="headerXpFill" style="width:0%"></span></span>
+              <span class="xp-mini-text" id="headerXpText">0 / 150 XP</span>
+            </span>
+          </span>
+        </button>
+
+        <div class="header-right">
+          <div class="mini-timer-pill" id="miniTimerPill">
+            <span class="mini-timer-dot"></span>
+            <span id="miniTimerText" style="cursor:pointer;">25:00</span>
+            <button type="button" class="mini-timer-action" id="miniTimerToggle">Pause</button>
+          </div>
+          <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme" title="Theme">
+            <svg id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          </button>
+          <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="Settings and backup" title="Settings & Backup">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sub-greeting">
+        <span class="sub-oneliner" id="oneLiner">Pick any task order you want — steady progress beats rigid clocks.</span>
+        <span class="sub-date-meta" id="dateMeta">Day 1 of 51 · 51d to Feb 17</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main views">
+        <button type="button" class="nav-tab active" data-tab="daily">Daily</button>
+        <button type="button" class="nav-tab" data-tab="weekly">Weekly</button>
+        <button type="button" class="nav-tab" data-tab="phases">Phases</button>
+        <button type="button" class="nav-tab" data-tab="forest">Forest</button>
+        <button type="button" class="nav-tab" data-tab="badges">Badges</button>
+      </nav>
+    </header>
+
+    <main id="mainContent"></main>
+  </div>
+
+  <!-- Avatar & Evolution Modal -->
+  <div class="modal-backdrop" id="avatarModal" role="dialog" aria-modal="true" aria-label="Avatar and Progress">
+    <div class="modal-card" id="avatarModalBody"></div>
+  </div>
+
+  <!-- Settings & Backup Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="Settings and Backup">
+    <div class="modal-card" id="settingsModalBody"></div>
+  </div>
+
+  <!-- Early Stop / Sapling Modal -->
+  <div class="modal-backdrop" id="stopModal" role="dialog" aria-modal="true" aria-label="Save Focus Session">
+    <div class="modal-card" id="stopModalBody"></div>
+  </div>
+
+  <!-- Level Up Modal -->
+  <div class="modal-backdrop" id="levelModal" role="dialog" aria-modal="true" aria-label="Level Up">
+    <div class="modal-card" id="levelModalBody" style="text-align:center;"></div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    /* ============================================================
+       CONSTANTS, LEVELS & METADATA
+       ============================================================ */
+    const STORAGE_KEY = "board_checklist_v2_state";
+    const START_ISO = "2026-12-28";
+    const END_ISO = "2027-02-16";
+    const BOARDS_ISO = "2027-02-17";
+    const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    const MAX_LEVEL = 50;
+    function xpForNextLevel(L) {
+      return 150 + Math.floor((L - 1) / 5) * 20;
+    }
+
+    const EVO_LEVELS = [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+    const EVO_TITLES = {
+      1:  "Seed Keeper",
+      5:  "Sprout Scout",
+      10: "Moss Apprentice",
+      15: "Fern Ranger",
+      20: "Cedar Wayfarer",
+      25: "Grove Scholar",
+      30: "Lantern Warden",
+      35: "Timber Chronicler",
+      40: "Starlight Herbalist",
+      45: "Elderwood Artisan",
+      50: "Canopy Sage"
+    };
+
+    function getCumulativeXpForLevel(targetLv) {
+      let sum = 0;
+      for (let i = 1; i < targetLv; i++) sum += xpForNextLevel(i);
+      return sum;
+    }
+
+    function getEvoTierLevel(level) {
+      let tierLv = 1;
+      for (const elv of EVO_LEVELS) {
+        if (level >= elv) tierLv = elv;
+        else break;
+      }
+      return tierLv;
+    }
+
+    function getNextEvoLevel(level) {
+      for (const elv of EVO_LEVELS) {
+        if (elv > level) return elv;
+      }
+      return null;
+    }
+
+    const CLOAK_COLORS = {
+      sage:  { label: "Sage",  main: "#52796F", light: "#84A98C", trim: "#C69249" },
+      slate: { label: "Slate", main: "#4A6478", light: "#7C99B0", trim: "#C9A26B" },
+      clay:  { label: "Clay",  main: "#A66356", light: "#C98E82", trim: "#D9B468" },
+      plum:  { label: "Plum",  main: "#6B5B7B", light: "#9B8AA8", trim: "#D6B06E" }
+    };
+
+    const TREE_SPECIES = [
+      { id: "oak",     name: "Oak",          minLv: 1  },
+      { id: "birch",   name: "Birch",        minLv: 5  },
+      { id: "pine",    name: "Pine",         minLv: 10 },
+      { id: "blossom", name: "Sakura",       minLv: 20 },
+      { id: "willow",  name: "Willow",       minLv: 30 },
+      { id: "maple",   name: "Golden Maple", minLv: 40 },
+      { id: "elder",   name: "Elder Tree",   minLv: 50 }
+    ];
+
+    const SUBJECT_META = {
+      "Sanskrit": { cls: "tag-sanskrit", tier: "T1", xp: 40, label: "Sanskrit" },
+      "IT-402":   { cls: "tag-it",       tier: "T1", xp: 40, label: "IT-402" },
+      "Maths":    { cls: "tag-maths",    tier: "T2", xp: 30, label: "Maths" },
+      "Science":  { cls: "tag-science",  tier: "T2", xp: 30, label: "Science" },
+      "SST":      { cls: "tag-sst",      tier: "T2", xp: 30, label: "SST" },
+      "English":  { cls: "tag-english",  tier: "T3", xp: 25, label: "English" },
+      "Rest":     { cls: "tag-rest",     tier: "Anchor", xp: 15, label: "Rest" },
+      "Mock":     { cls: "tag-science",  tier: "T2", xp: 30, label: "Mock" },
+      "Review":   { cls: "tag-rest",     tier: "Anchor", xp: 25, label: "Review" }
+    };
+
+    /* Optional Side-Quest Pools */
+    const SHORT_ACTIVITIES = [
+      { id: "s1", title: "3-word stanza summary", desc: "Pick any English poem and sum up one stanza in exactly 3 sharp words." },
+      { id: "s2", title: "2-minute ray diagram doodle", desc: "Sketch one concave mirror or convex lens case from memory on rough paper." },
+      { id: "s3", title: "Write a 2-line couplet", desc: "A calm rhyming couplet about your desk, weather, or today's chapter." },
+      { id: "s4", title: "Mental Sanskrit match", desc: "Pick 3 nouns and quickly match their Vibhakti endings in your head." },
+      { id: "s5", title: "Eye rest + desk tidy", desc: "Look 20 feet away for 20 seconds, sip water, and clear 3 stray items." },
+      { id: "s6", title: "1 funny Chemistry mnemonic", desc: "Invent a goofy sentence for 5 elements of the reactivity series." },
+      { id: "s7", title: "60-second grammar trap blurt", desc: "Say 3 subject-verb concord or reported speech traps out loud." },
+      { id: "s8", title: "Crop symbol sketch", desc: "Doodle tiny icons for Rice, Wheat, Tea, and Cotton + their top state." },
+      { id: "s9", title: "1-minute breathing reset", desc: "4 slow breaths in, 4 out — zero screens, just decompress." },
+      { id: "s10", title: "Quick Python mental trace", desc: "Trace a tiny SQL SELECT or Calc formula mentally without opening a laptop." }
+    ];
+
+    const WEEKEND_ACTIVITIES = [
+      { id: "w1", title: "Python quiz CLI for Sanskrit / Science", desc: "Write a tiny 30-line Python script that quizzes you on Vibhakti triggers or Chem equations.", xp: 30 },
+      { id: "w2", title: "One-page Maths formula poster", desc: "Design a clean visual cheat sheet for the whole Class 10 Maths book on A4 or digitally.", xp: 30 },
+      { id: "w3", title: "Rewrite an English poem in your own voice", desc: "Pick your favorite First Flight poem and retell its deeper meaning as prose or free verse.", xp: 30 },
+      { id: "w4", title: "Chem Ch 4 HTML / Markdown cheat sheet", desc: "Code a crisp minimal reference page of functional groups & carbon reactions.", xp: 30 },
+      { id: "w5", title: "History newspaper front page", desc: "Turn one Nationalism in India or Europe event into a punchy 5-line newspaper headline & blurb.", xp: 30 },
+      { id: "w6", title: "Mini SQLite / Base database", desc: "Model a tiny library/books table with primary & foreign keys to cement IT-402 DBMS.", xp: 30 },
+      { id: "w7", title: "India map master key", desc: "Color-code one master reference map for soils, dams, crops, and mineral belts.", xp: 30 },
+      { id: "w8", title: "Poetic-device original poem", desc: "Write a short poem intentionally using metaphor, alliteration, oxymoron, and personification.", xp: 30 }
+    ];
+
+    /* ============================================================
+       DATE HELPERS
+       ============================================================ */
+    function parseISO(iso) { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); }
+    function fmtISO(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+    function addDays(iso, n) { const d = parseISO(iso); d.setDate(d.getDate() + n); return fmtISO(d); }
+    function diffDays(a, b) { return Math.round((parseISO(b) - parseISO(a)) / 86400000); }
+    function prettyDate(iso) { const d = parseISO(iso); return `${DAY_NAMES[d.getDay()]}, ${MONTH_NAMES[d.getMonth()]} ${d.getDate()}`; }
+    function isWeekend(iso) { const day = parseISO(iso).getDay(); return day === 0 || day === 6; }
+    function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+    const REAL_TODAY_ISO = fmtISO(new Date());
+    const TODAY_ISO = (REAL_TODAY_ISO >= START_ISO && REAL_TODAY_ISO <= END_ISO) ? REAL_TODAY_ISO : START_ISO;
+
+    /* ============================================================
+       PRE-POPULATED 51-DAY CURRICULUM (Dec 28, 2026 – Feb 16, 2027)
+       ============================================================ */
+    function t(subject, label, method, details, tip, core) {
+      return { subject, label, method, details, tip: tip || "", core: Boolean(core) };
+    }
+    const REST_TASK = t("Rest", "Stop studying at 8:00 PM (wind-down & protect 8h sleep)", "Rest Anchor", "Close books cleanly at 8:00 PM. Wind down gently to protect 10:30 PM – 6:30 AM sleep — rest locks in what you studied.", "Non-negotiable anchor on every day type.", true);
+
+    const DAILY_DATA = [
+      // Phase 1: Dec 28 – Jan 13 (17 days)
+      { date: "2026-12-28", phase: 1, week: "W1", tasks: [
+        t("Sanskrit", "Karak / Upapad vibhakti rules + 10 Qs", "Micro-Chunk + Drill", "Build a 1-page trigger table (saha, bina, namah, rucha) and solve 10 fill-in-the-blanks.", "Shrink to 5 Qs on School/Busy day.", true),
+        t("IT-402", "Grab official IT-402 syllabus & confirm practical rules", "Setup / Practical", "Download current CBSE Class 10 IT (402) syllabus + study PDF. Ask teacher/parent about practical file & viva since school has no lab.", "One-time setup to avoid Feb surprises.", true),
+        t("Science", "Chemistry Ch 4 (Carbon) Pt 1: Bonding & functional groups", "Full Loop (Chunk → Mind-Map → Feynman)", "Chunk covalent bonding, catenation, homologous series, and functional groups. Teach aloud + map branches.", "Top Chem priority.", true),
+        t("Maths", "Triangles proofs practice (10 Qs)", "Micro-Chunk + Drill", "Solve BPT / similarity rider proofs. Log hesitant steps in Error Notebook.", "Do 5 proofs on School day."),
+        t("SST", "History: Nationalism in Europe", "Reverse Feynman (Teach → Patch Blanks)", "Tell Europe (1789–1871) aloud with book shut. Open NCERT only to patch missing dates, treaties, and leaders.", "Optional expansion on Busy day."),
+        t("English", "Grammar trap sheet: Tenses + Modals", "Micro-Chunk + Drill", "Write rule-based tense/modal traps (not ear instinct) + 12 objective MCQs.", "Light evening slot."),
+        REST_TASK
+      ]},
+      { date: "2026-12-29", phase: 1, week: "W1", tasks: [
+        t("Sanskrit", "Lot lakar verb forms + sentence practice", "Micro-Chunk + Drill", "Revise likh/path patterns in Lot lakar (imperative) + key irregular roots + 10 Qs.", "Pair with your 15-page notes.", true),
+        t("IT-402", "Part A Unit 1: Communication Skills", "Full Loop (Chunk → Mind-Map → Feynman)", "Focus strictly on CBSE phrasing (7 Cs, barriers, feedback types) + back Qs.", "Fast read since you know tech basics.", true),
+        t("Science", "Chemistry Ch 4 Pt 2: Nomenclature & reactions", "Full Loop (Chunk → Mind-Map → Feynman)", "Practice IUPAC naming, combustion, oxidation, addition, and substitution + 8 equations.", "Keep Ch 4 momentum unbroken.", true),
+        t("Maths", "Circles tangent riders (10 Qs)", "Micro-Chunk + Drill", "Drill equal-tangent and radius-perpendicular proofs.", "5 riders on School day."),
+        t("SST", "History: Nationalism in India", "Reverse Feynman (Teach → Patch Blanks)", "Explain Non-Cooperation to Civil Disobedience from memory; patch missing acts & dates.", "Details only."),
+        REST_TASK
+      ]},
+      { date: "2026-12-30", phase: 1, week: "W1", tasks: [
+        t("Sanskrit", "Vidhiling lakar forms + mixed verb drill", "Micro-Chunk + Drill", "Contrast Vidhiling side-by-side with Lot lakar + 12 mixed exercises.", "Color-code endings.", true),
+        t("IT-402", "Part A Unit 2: Self-Management Skills", "Full Loop (Chunk → Mind-Map → Feynman)", "CBSE terms for stress management, SMART goals, self-awareness + 10 Qs.", "Quick scan + recall.", true),
+        t("Science", "Chemistry Ch 4 Pt 3: Ethanol, ethanoic, soaps + PYQs", "Full Loop (Chunk → Mind-Map → Feynman)", "Cover esterification, saponification, micelles, hard water + 10 PYQs.", "Finishes top Chem priority!", true),
+        t("Maths", "Areas Related to Circles (10 Qs)", "Micro-Chunk + Drill", "Sector/segment areas & arc lengths. Watch radius vs diameter traps.", "6 Qs on School day."),
+        t("SST", "History: Making of a Global World (sub-topics 1–1.3)", "Reverse Feynman (Teach → Patch Blanks)", "Blurt Silk Routes, food travels, conquest. Skip post-1.3 for boards.", "Board-assessed portion only."),
+        t("English", "Determiners drill + 1 timed Reading passage", "Micro-Chunk + Drill", "5 determiner traps + 1 unseen passage in ~18 minutes.", "Practice stopping at timer cap."),
+        REST_TASK
+      ]},
+      { date: "2026-12-31", phase: 1, week: "W1", tasks: [
+        t("Sanskrit", "Shemushi Ch 2: 4-step speed pass", "Full Loop (Chunk → Mind-Map → Feynman)", "Text → meaning → 8–10 key shabdarth/anvay markers → NCERT back exercises.", "Key markers only.", true),
+        t("IT-402", "Part A Unit 3: ICT Skills", "Micro-Chunk + Drill", "Skip coding basics; scan CBSE OS/file/security definitions + back Qs.", "Ultra-fast for you.", true),
+        t("Science", "Chemistry Ch 3 (Metals & Non-metals) Pt 1", "Full Loop (Chunk → Mind-Map → Feynman)", "Reactivity series, ionic bonding dot-diagrams, amphoteric oxides + 8 Qs.", "Core Chem loop.", true),
+        t("Maths", "Surface Areas & Volumes (10 Qs)", "Micro-Chunk + Drill", "Combination of solids — check CSA vs TSA carefully.", "5 Qs on School day."),
+        t("SST", "History: Print Culture + Map drill #1", "Reverse Feynman (Teach → Patch Blanks)", "Patch Gutenberg/vernacular press details + mark key History sites on blank map.", "Map ~5 marks."),
+        REST_TASK
+      ]},
+      { date: "2027-01-01", phase: 1, week: "W1", tasks: [
+        t("Sanskrit", "Shemushi Ch 3: 4-step speed pass", "Full Loop (Chunk → Mind-Map → Feynman)", "Text → meaning → key terms → NCERT back exercises.", "Keep steady pace.", true),
+        t("IT-402", "Part A Unit 4: Entrepreneurial Skills", "Full Loop (Chunk → Mind-Map → Feynman)", "Entrepreneur qualities, functions & myths in CBSE phrasing + 10 Qs.", "Short theory lists.", true),
+        t("Science", "Chemistry Ch 3 Pt 2: Metallurgy + PYQs", "Full Loop (Chunk → Mind-Map → Feynman)", "Extraction (low/mid/high), roasting vs calcination, refining, corrosion + 10 PYQs.", "Finishes Chem Ch 3!", true),
+        t("Maths", "Statistics (Mean, Median, Mode — 8 Qs)", "Micro-Chunk + Drill", "Assumed-mean/step-deviation shortcuts + missing frequency.", "Check class-interval math."),
+        t("SST", "Pol Sci: Power-sharing + Federalism", "Reverse Feynman (Teach → Patch Blanks)", "Patch exact Union/State/Concurrent list terms and provisions.", "Details only."),
+        t("English", "Subject-Verb Concord rules + 15 Qs", "Micro-Chunk + Drill", "Add concord rules (either/or, collective nouns, each of) to trap sheet.", "High-accuracy grammar."),
+        REST_TASK
+      ]},
+      { date: "2027-01-02", phase: 1, week: "W1", tasks: [
+        t("Sanskrit", "Apthit Avbodhan (Unseen passages × 2)", "Micro-Chunk + Drill", "Focus on ekapaden, purnavakyena, and title/bhashik-karya traps.", "Easy marks booster.", true),
+        t("IT-402", "Part A Unit 5: Green Skills", "Full Loop (Chunk → Mind-Map → Feynman)", "SDGs & green economy keywords in CBSE phrasing. Part A done!", "Completes Part A!", true),
+        t("Science", "Chemistry Ch 1–2 rapid Q-practice refresh", "Micro-Chunk + Drill", "Balance 10 equations, activity observations, and 10 assertion-reason Qs.", "No note rewriting.", true),
+        t("Maths", "Probability + mixed word problems (12 Qs)", "Micro-Chunk + Drill", "Cards, dice, coins, edge cases.", "Fast confidence builder."),
+        t("SST", "Pol Sci: Gender, Religion & Caste detail patch", "Reverse Feynman (Teach → Patch Blanks)", "Blurt concepts, patch NCERT facts & secularism terms.", "Compact map."),
+        t("English", "Reported Speech rules + 15 conversions", "Micro-Chunk + Drill", "Tense/pronoun/time shifts across statements, questions, commands.", "Big grammar scoring area."),
+        REST_TASK
+      ]},
+      { date: "2027-01-03", phase: 1, week: "W1", tasks: [
+        t("Sanskrit", "Patra Lekhan format + 2 practice letters", "Micro-Chunk + Drill", "Fill-in-the-blank letter format and clue-box logic.", "High-ROI writing marks.", true),
+        t("IT-402", "Part B: Digital Docs Pt 1 (Styles, Images, Templates)", "Setup / Practical", "Click through Writer/suite menus on your PC; note exact tab names.", "Hands-on menu recall.", true),
+        t("Science", "Biology: Finish Control & Coordination + Qs", "Full Loop (Chunk → Mind-Map → Feynman)", "Hormones, reflex arc, brain parts + 12 short/diagram/PYQ items.", "Finishes Ch 6!", true),
+        t("Maths", "Real Numbers & Polynomials PYQs (12 Qs)", "Micro-Chunk + Drill", "HCF/LCM proofs, irrationality, zeroes-coefficients.", "Keep early chapters warm."),
+        t("SST", "Pol Sci: Political Parties + Outcomes of Democracy", "Reverse Feynman (Teach → Patch Blanks)", "Party criteria & democratic outcomes. Full Pol Sci re-pass done!", "Skip stories you know."),
+        t("Review", "Weekly Error Notebook update (W1)", "Review", "Tag Week 1 lost points: Concept (C), Missing detail (M), Careless (E).", "15-min Sunday check."),
+        REST_TASK
+      ]},
+      // Week 2: Jan 4 – Jan 10
+      { date: "2027-01-04", phase: 1, week: "W2", tasks: [
+        t("Sanskrit", "Chitra Lekhan (×2) + Anuwad (10 sentences)", "Micro-Chunk + Drill", "Write 5 clean, safe sentences per picture + 10 translations.", "Prioritize verb agreement.", true),
+        t("IT-402", "Part B: Digital Docs Pt 2 (ToC, Track Changes, Mail Merge)", "Setup / Practical", "Walk through ToC hierarchy, Track Changes & Mail Merge on PC + 10 Qs.", "Note dialog wording.", true),
+        t("Science", "Biology: Reproduction Pt 1 (asexual + flower)", "Full Loop (Chunk → Mind-Map → Feynman)", "Modes of asexual repro + labeled flower structure + 8 Qs.", "Neat diagrams.", true),
+        t("Maths", "Linear Equations & Quadratics (12 Qs)", "Micro-Chunk + Drill", "Consistency conditions, discriminant & 4 word problems.", "Check equation setup."),
+        t("SST", "Geography: Resources, Forest & Water tables", "Micro-Chunk + Drill", "1-page comparison table for soil types, dams, conservation.", "Stops facts blurring."),
+        t("English", "Formal Letter timed practice (15 min)", "Micro-Chunk + Drill", "Draft 1 complaint/editor letter under strict 15-min stopwatch.", "Pacing drill."),
+        REST_TASK
+      ]},
+      { date: "2027-01-05", phase: 1, week: "W2", tasks: [
+        t("Sanskrit", "Shemushi Ch 4: 4-step speed pass", "Full Loop (Chunk → Mind-Map → Feynman)", "Text → meaning → key terms → NCERT back exercises.", "Steady pace.", true),
+        t("IT-402", "Part B: Spreadsheet Pt 1 (Consolidate, Subtotals, Scenarios)", "Setup / Practical", "Click through Data menu dialogs in Calc on PC + 8 Qs.", "Exact menu names.", true),
+        t("Science", "Biology: Reproduction Pt 2 (human + contraception) + PYQs", "Full Loop (Chunk → Mind-Map → Feynman)", "Human repro, fertilization, STDs + 12 PYQs.", "Finishes Reproduction!", true),
+        t("Maths", "Arithmetic Progressions word problems (10 Qs)", "Micro-Chunk + Drill", "nth-term & sum-of-n-terms setups.", "Watch n off-by-one."),
+        t("SST", "Geography: Agriculture crop/soil/state table", "Micro-Chunk + Drill", "Single grid: Rice, Wheat, Millets, Tea, Coffee, Cotton, Jute.", "High-yield Geo sheet."),
+        t("English", "Analytical Paragraph timed practice (15 min)", "Micro-Chunk + Drill", "Draft 1 crisp paragraph under 15-min cap without over-polishing.", "Fixes mid-term pacing."),
+        REST_TASK
+      ]},
+      { date: "2027-01-06", phase: 1, week: "W2", tasks: [
+        t("Sanskrit", "Sandhi rules + PYQ drill (15 Qs)", "Micro-Chunk + Drill", "1-page Swar/Vyanjan/Visarg Sandhi sheet + 15 split/join items.", "Pattern focus.", true),
+        t("IT-402", "Part B: Spreadsheet Pt 2 (Goal Seek, Macros, Linking)", "Setup / Practical", "Test Goal Seek, Macro recording & sheet linking on PC + 10 Qs.", "Completes Calc unit.", true),
+        t("Science", "Biology: Heredity + monohybrid/dihybrid crosses", "Full Loop (Chunk → Mind-Map → Feynman)", "Mendel's ratios, Punnett crosses on paper, sex determination + 10 PYQs.", "Draw crosses by hand.", true),
+        t("Maths", "Coordinate Geometry (10 Qs)", "Micro-Chunk + Drill", "Distance, section & midpoint ratio problems.", "Watch signs."),
+        t("SST", "Geography: Minerals & Energy belts + Map drill #2", "Micro-Chunk + Drill", "Belt comparison grid + mark dams/crops/minerals on blank map.", "Map ~5 marks."),
+        REST_TASK
+      ]},
+      { date: "2027-01-07", phase: 1, week: "W2", tasks: [
+        t("Sanskrit", "Samas rules + PYQ drill (15 Qs)", "Micro-Chunk + Drill", "Compact Samas pattern table + 15 vigraha/identification Qs.", "Spot patterns.", true),
+        t("IT-402", "Part B: DBMS Pt 1 (Tables, Keys, Relationships)", "Setup / Practical", "Focus on CBSE Base wording (Primary/Foreign/Candidate key, 1:1/1:M/M:M) + 10 Qs.", "Coder shortcut.", true),
+        t("Science", "Biology: Our Environment + PYQs", "Full Loop (Chunk → Mind-Map → Feynman)", "10% energy law, biomagnification, ozone + 10 PYQs. Full Bio done!", "Fast high-scorer.", true),
+        t("Maths", "Trigonometry Identities (12 Qs)", "Micro-Chunk + Drill", "Prove identities without peeking.", "Log handy tricks."),
+        t("SST", "Geography: Manufacturing + Lifelines map note", "Reverse Feynman (Teach → Patch Blanks)", "Location factors & pollution. Note: Lifelines is map-only for boards.", "Full Geo done!"),
+        t("English", "First Flight theme & poetic-device maps", "Reverse Feynman (Teach → Patch Blanks)", "1-line central themes & devices — fun literature reward slot.", "Keep light."),
+        REST_TASK
+      ]},
+      { date: "2027-01-08", phase: 1, week: "W2", tasks: [
+        t("Sanskrit", "Pratyay rules + PYQ drill (15 Qs)", "Micro-Chunk + Drill", "1-page suffix table + 15 identification Qs.", "Spot endings.", true),
+        t("IT-402", "Part B: DBMS Pt 2 (Queries, Forms, Reports)", "Setup / Practical", "Practice Query Design/SQL basics, Forms & Reports wizards + 10 Qs.", "Completes DBMS.", true),
+        t("Science", "Physics: Light full revision + ray diagrams/numericals", "Reverse Feynman (Teach → Patch Blanks)", "Sign convention, 4 ray diagrams & 10 mirror/lens numericals.", "Keep 10/10 sharp.", true),
+        t("Maths", "Heights & Distances (8 Qs)", "Micro-Chunk + Drill", "Clean labeled right triangles for elevation/depression.", "Fast marks."),
+        t("SST", "Economics: Development + Sectors of Indian Economy", "Reverse Feynman (Teach → Patch Blanks)", "HDI/BMI criteria & sector definitions + 2 case-based Qs.", "Details only."),
+        t("English", "Footprints Without Feet theme & character hooks", "Reverse Feynman (Teach → Patch Blanks)", "2-line character hooks per story.", "Light slot."),
+        REST_TASK
+      ]},
+      { date: "2027-01-09", phase: 1, week: "W2", tasks: [
+        t("Sanskrit", "Shemushi Ch 5: 4-step speed pass", "Full Loop (Chunk → Mind-Map → Feynman)", "Text → meaning → key terms → NCERT back exercises.", "No perfectionism.", true),
+        t("IT-402", "Part B: Workplace Safety / Health & Security", "Full Loop (Chunk → Mind-Map → Feynman)", "Hazards, ergonomics, fire/first aid headings + 12 Qs.", "Easy textbook marks.", true),
+        t("Science", "Physics: Human Eye full revision + numericals", "Reverse Feynman (Teach → Patch Blanks)", "Myopia/hypermetropia diagrams, prism, atmospheric refraction + 8 Qs.", "Visual check.", true),
+        t("Maths", "Triangles & Circles mixed PYQs (10 Qs)", "Micro-Chunk + Drill", "45-min timed Geometry check.", "Focus on proofs."),
+        t("SST", "Economics: Money & Credit + Globalisation (assessed)", "Reverse Feynman (Teach → Patch Blanks)", "SHGs, formal credit, assessed Globalisation topics. Skip Consumer Rights.", "Full SST done!"),
+        t("English", "Grammar mixed 30-Q drill (25 min)", "Micro-Chunk + Drill", "Tenses, Modals, Determiners, Concord, Reported Speech.", "Log missed traps."),
+        REST_TASK
+      ]},
+      { date: "2027-01-10", phase: 1, week: "W2", tasks: [
+        t("Sanskrit", "Shemushi Ch 6 + core vocab sweep", "Full Loop (Chunk → Mind-Map → Feynman)", "Text → meaning → key words → back exercises.", "Almost done.", true),
+        t("IT-402", "Part A + B MCQ & case-study drill (25 Qs)", "Micro-Chunk + Drill", "Spot any fuzzy textbook wording before Paper #1.", "Prep for tomorrow.", true),
+        t("Science", "Physics: Electricity full revision + circuits", "Reverse Feynman (Teach → Patch Blanks)", "Ohm's law, series/parallel, heating, power + 12 numericals.", "Check kWh units.", true),
+        t("Maths", "Mensuration timed 45-min drill", "Micro-Chunk + Drill", "Mix Areas Related to Circles + Surface Areas & Volumes.", "Speed check."),
+        t("SST", "5-mark titled-bullet practice (4 Qs)", "Micro-Chunk + Drill", "1 Q per book with 5 NCERT keyword bullets.", "Examiner-friendly."),
+        t("Review", "Weekly Error Notebook update (W2)", "Review", "Tag Week 2 slips C/M/E before Jan 14 tuition tests.", "Sunday reset."),
+        REST_TASK
+      ]},
+      // Jan 11 – Jan 13 (Phase 1 wrap-up)
+      { date: "2027-01-11", phase: 1, week: "W3", tasks: [
+        t("Sanskrit", "Remaining Shemushi chapters + Vachya/Samaya review", "Full Loop (Chunk → Mind-Map → Feynman)", "Wrap remaining board-assessed chapters + core grammar refresh.", "Ready for Paper #1.", true),
+        t("IT-402", "IT-402 Sample Paper #1 (untimed)", "Micro-Chunk + Drill", "First full exposure to CBSE IT-402 mark split & phrasing.", "Untimed discovery.", true),
+        t("English", "ENGLISH FULL TIMED 3-HR PAPER #1", "Mock", "Strict caps: ~35–40m Read, ~45–50m W&G, ~75–80m Lit, ~10–15m buffer.", "Direct pacing fix!", true),
+        t("Science", "Physics: Magnetic Effects full revision + Qs", "Reverse Feynman (Teach → Patch Blanks)", "Solenoid, right/left-hand rules, domestic circuits + 10 Qs. All Physics done!", "Check directions."),
+        t("Maths", "Statistics & Probability PYQs (10 Qs)", "Micro-Chunk + Drill", "Keep Maths daily anchor light after English mock.", "Short set."),
+        REST_TASK
+      ]},
+      { date: "2027-01-12", phase: 1, week: "W3", tasks: [
+        t("Sanskrit", "Sanskrit Sample Paper #1 (untimed)", "Micro-Chunk + Drill", "Discover slow sections & unfamiliar phrasing.", "Untimed pass.", true),
+        t("IT-402", "Patch missed menus & definitions from Paper #1", "Review", "Open missed dialogs on your PC; write 1-line definitions.", "Fast IT jump.", true),
+        t("English", "English Paper #1 post-mortem + timing check", "Review", "Tag C/M/E and adjust section stopwatch caps.", "Lock pacing."),
+        t("Science", "Mixed numericals & balancing speed drill", "Micro-Chunk + Drill", "6 Physics numericals + 6 Chem equations in 35 min.", "Cross-branch switch."),
+        t("SST", "Blurt sheet sweep (2 foggiest chapters)", "Reverse Feynman (Teach → Patch Blanks)", "3-min blurts; fill missed facts in second ink color.", "Sharp recall."),
+        REST_TASK
+      ]},
+      { date: "2027-01-13", phase: 1, week: "W3", tasks: [
+        t("Sanskrit", "Patch weak spots from Sanskrit Paper #1", "Micro-Chunk + Drill", "Target 2 lowest-scoring sections with 10 focused items each.", "Enter Phase 2 ready.", true),
+        t("IT-402", "Rapid Part A & Part B menu recall", "Reverse Feynman (Teach → Patch Blanks)", "Oral walk-through of all units; check forgotten menus.", "Phase 1 IT locked!", true),
+        t("Science", "Assertion-reason + section-wise format check", "Micro-Chunk + Drill", "15 A-R Qs + separate Phy/Chem/Bio answer layout.", "Board format."),
+        t("Maths", "Full formula & tough Qs review (8 Qs)", "Micro-Chunk + Drill", "Flip formula sheet + re-solve flagged Error Notebook items.", "Maths ready."),
+        t("SST", "Blank outline map drill #3 + 2 case-based Qs", "Micro-Chunk + Drill", "15-min mixed map test + competency check.", "Map lock."),
+        REST_TASK
+      ]},
+      // Phase 2: Jan 14 – Jan 31 (18 days)
+      { date: "2027-01-14", phase: 2, week: "W3", tasks: [
+        t("Maths", "Maths Timed Paper #1 (3 hr)", "Mock", "Strict 3-hour exam conditions. Swap with tuition test if scheduled.", "Attempt known Qs first.", true),
+        t("Sanskrit", "20-min grammar & writing warm-up", "Micro-Chunk + Drill", "1 Apthit or Patra to keep Tier 1 active.", "Light touch.", true),
+        t("IT-402", "15-min DBMS / SQL phrasing review", "Reverse Feynman (Teach → Patch Blanks)", "Keys, relationships, queries, forms, reports.", "Tier 1 upkeep."),
+        t("Review", "Log Maths Paper #1 completion & time left", "Review", "Record minutes remaining for tomorrow's C/M/E post-mortem.", "Keep brief."),
+        REST_TASK
+      ]},
+      { date: "2027-01-15", phase: 2, week: "W3", tasks: [
+        t("Maths", "Post-mortem Maths Paper #1 (tag C/M/E)", "Review", "Re-solve 5 hardest missed questions cleanly.", "High-ROI review.", true),
+        t("Sanskrit", "Karak / Lakar / Sandhi mixed 20-Q drill", "Micro-Chunk + Drill", "Rapid grammar set targeting Paper #1 slips.", "30-min drill.", true),
+        t("Science", "Chemistry Ch 4 + Ch 3 PYQ check (12 Qs)", "Micro-Chunk + Drill", "Nomenclature, reactions & metallurgy equations.", "Keep Chem sharp."),
+        t("SST", "History rapid blurt (all 4 chapters)", "Reverse Feynman (Teach → Patch Blanks)", "3-min blurt per chapter on dates, treaties, acts.", "Fast recall."),
+        t("English", "15-min Grammar drill (Concord + RS)", "Micro-Chunk + Drill", "12 quick objective items.", "Light slot."),
+        REST_TASK
+      ]},
+      { date: "2027-01-16", phase: 2, week: "W3", tasks: [
+        t("Science", "Science Timed Paper #1 (3 hr)", "Mock", "Strict 3-hour paper with neat Phy/Chem/Bio section splits.", "Swap if tuition test.", true),
+        t("Maths", "10 quick Algebra / Trig maintenance Qs", "Micro-Chunk + Drill", "Keep daily Maths anchor light after mock.", "Short set.", true),
+        t("Sanskrit", "1 Shemushi chapter rapid Q recall", "Reverse Feynman (Teach → Patch Blanks)", "Storyline + key words + 5 back Qs.", "Lightweight touch."),
+        t("IT-402", "Spreadsheet menu path check (15 min)", "Setup / Practical", "Trace Consolidate, Subtotals, Scenarios, Goal Seek, Macros.", "Verify on PC."),
+        REST_TASK
+      ]},
+      { date: "2027-01-17", phase: 2, week: "W3", tasks: [
+        t("Science", "Post-mortem Science Paper #1 (tag C/M/E)", "Review", "Re-draw missed ray diagram/Bio cross; check units.", "Targeted repair.", true),
+        t("IT-402", "IT-402 Timed Paper #2 (2 hr)", "Mock", "First timed full IT mock checking Part A & B phrasing.", "Tier 1 boost.", true),
+        t("Sanskrit", "Chitra Lekhan + Anuwad timed set", "Micro-Chunk + Drill", "1 picture + 8 translations in 25 min.", "Tighten writing."),
+        t("Maths", "Geometry proofs drill (6 Qs)", "Micro-Chunk + Drill", "3 Triangles + 3 Circles proofs.", "Flagged unit."),
+        t("Review", "Weekly Error Notebook sync (W3)", "Review", "Update tuition test & mock scores; notice C/M/E patterns.", "Sunday reset."),
+        REST_TASK
+      ]},
+      { date: "2027-01-18", phase: 2, week: "W4", tasks: [
+        t("IT-402", "Patch Paper #2 weak units & phrasing", "Review", "1-line cue cards for every lost mark.", "Only missed points.", true),
+        t("SST", "Blank outline map drill #4 (~5 marks)", "Micro-Chunk + Drill", "Timed 12-min full History + Geo map.", "Guaranteed marks.", true),
+        t("Science", "Physics numericals drill (Light + Electricity)", "Micro-Chunk + Drill", "10 mixed numericals checking signs & units.", "Keep precision."),
+        t("Maths", "Mensuration + Stats mixed Qs (10 Qs)", "Micro-Chunk + Drill", "CSA/TSA & arithmetic accuracy.", "Daily anchor."),
+        t("English", "Timed Writing pair (Letter + Analytical Para)", "Mock", "Both in 30 min total — format first.", "Pacing."),
+        REST_TASK
+      ]},
+      { date: "2027-01-19", phase: 2, week: "W4", tasks: [
+        t("SST", "SST Timed Paper #1 (3 hr)", "Mock", "Use 5 titled bullets on 5-mark answers + clean map.", "Swap if tuition test.", true),
+        t("Maths", "10 quick Coordinate / AP maintenance Qs", "Micro-Chunk + Drill", "Daily Maths anchor.", "Short set.", true),
+        t("Sanskrit", "Samas + Pratyay 20-Q rapid drill", "Micro-Chunk + Drill", "Prep for Paper #2.", "Tier 1 upkeep."),
+        t("IT-402", "Workplace Safety & Writer quick scan", "Reverse Feynman (Teach → Patch Blanks)", "15-min recall of key terms & menus.", "Light review."),
+        REST_TASK
+      ]},
+      { date: "2027-01-20", phase: 2, week: "W4", tasks: [
+        t("SST", "Post-mortem SST Paper #1 (tag C/M/E)", "Review", "Update detail-only mind maps for Geo/Eco gaps.", "Only missed facts.", true),
+        t("Sanskrit", "Shemushi key-word & anvay rapid review", "Reverse Feynman (Teach → Patch Blanks)", "3 chapters' key shabdarth + extract Qs.", "Prep Paper #2.", true),
+        t("Science", "Biology crosses & diagrams drill", "Micro-Chunk + Drill", "Monohybrid/dihybrid cross + reflex arc + labels.", "Visual lock."),
+        t("Maths", "Mixed PYQ drill (12 Qs)", "Micro-Chunk + Drill", "1 Q per major chapter.", "Daily anchor."),
+        t("English", "Grammar 20-Q error-correction drill", "Micro-Chunk + Drill", "Edit/omit/fill-in-blank traps.", "20-min set."),
+        REST_TASK
+      ]},
+      { date: "2027-01-21", phase: 2, week: "W4", tasks: [
+        t("Sanskrit", "Sanskrit Timed Paper #2 (3 hr)", "Mock", "Track time on Apthit, Writing, Grammar & Shemushi.", "Measure speed.", true),
+        t("Maths", "8 quick Trig / Heights & Distances Qs", "Micro-Chunk + Drill", "Light anchor on mock day.", "Short set.", true),
+        t("IT-402", "15-min Part A Employability rapid blurt", "Reverse Feynman (Teach → Patch Blanks)", "Blurt CBSE point-lists across all 5 units.", "No peek first."),
+        t("Science", "Chem balancing & reactions quick drill (8 Qs)", "Micro-Chunk + Drill", "Equation precision.", "20-min set."),
+        REST_TASK
+      ]},
+      { date: "2027-01-22", phase: 2, week: "W4", tasks: [
+        t("Sanskrit", "Post-mortem Sanskrit Paper #2 (tag C/M/E)", "Review", "Patch top 2 weak grammar areas.", "Targeted repair.", true),
+        t("English", "English Timed Paper #2 (3 hr)", "Mock", "Strict section stopwatch — goal: zero unfinished Qs!", "Close 55/80 gap.", true),
+        t("Maths", "Weakest-unit targeted set (10 Qs)", "Micro-Chunk + Drill", "From Paper #1 C/M/E log.", "Data-driven."),
+        t("SST", "Geography tables rapid quiz (15 min)", "Reverse Feynman (Teach → Patch Blanks)", "Top states, soils, mineral belts.", "Light recall."),
+        REST_TASK
+      ]},
+      { date: "2027-01-23", phase: 2, week: "W4", tasks: [
+        t("English", "Post-mortem English Paper #2 + pacing check", "Review", "Verify grammar rules & minutes remaining.", "Log traps.", true),
+        t("Science", "Physics all-4-chapter formula & rule check", "Reverse Feynman (Teach → Patch Blanks)", "Signs, Ohm/power, hand rules + 8 Qs.", "Prep Paper #2.", true),
+        t("IT-402", "DBMS queries & Writer ToC/Mail Merge PC check", "Setup / Practical", "25-min walkthrough of most-tested steps.", "Practical check."),
+        t("Maths", "Timed 1-hr Section C/D long-answer drill", "Mock", "6–8 proofs/word problems for step marking.", "Neat steps."),
+        t("SST", "Economics case-based & 5-mark drill (4 Qs)", "Micro-Chunk + Drill", "Money, SHGs, Sectors & Globalisation.", "Keyword bullets."),
+        REST_TASK
+      ]},
+      { date: "2027-01-24", phase: 2, week: "W4", tasks: [
+        t("Maths", "Maths Timed Paper #2 (3 hr)", "Mock", "Aim to beat Paper #1 score with 10+ checking min.", "Swap if tuition test.", true),
+        t("Sanskrit", "Patra + Apthit quick timed set (25 min)", "Micro-Chunk + Drill", "Keep speed fresh.", "Tier 1 touch."),
+        t("SST", "Blank outline map drill #5 (~5 marks)", "Micro-Chunk + Drill", "10-min blank map verification.", "Weekly habit."),
+        t("Review", "Weekly Error Notebook sync (W4)", "Review", "Spot stubborn gaps for final January week.", "Sunday reset."),
+        REST_TASK
+      ]},
+      { date: "2027-01-25", phase: 2, week: "W5", tasks: [
+        t("Maths", "Post-mortem Maths Paper #2 (tag C/M/E)", "Review", "Re-solve every missed Q cleanly.", "Update weak units.", true),
+        t("Science", "Chemistry Ch 4 + Ch 3 reaction check", "Micro-Chunk + Drill", "Write 12 core reactions from memory.", "High-yield Chem."),
+        t("Sanskrit", "Shemushi weakest 2 chapters review", "Reverse Feynman (Teach → Patch Blanks)", "Shabdarth, anvay & extract Qs.", "Targeted repair."),
+        t("IT-402", "20 mixed IT-402 PYQ / competency Qs", "Micro-Chunk + Drill", "Textbook phrasing check.", "Tier 1 upkeep."),
+        t("English", "First Flight & Footprints theme sweep", "Reverse Feynman (Teach → Patch Blanks)", "15-min enjoyable sweep.", "Light slot."),
+        REST_TASK
+      ]},
+      { date: "2027-01-26", phase: 2, week: "W5", tasks: [
+        t("Science", "Science Timed Paper #2 (3 hr)", "Mock", "Clean Phy/Chem/Bio section splits.", "Check timing.", true),
+        t("Maths", "10 quick mixed maintenance Qs", "Micro-Chunk + Drill", "Light daily anchor.", "Streak intact."),
+        t("Sanskrit", "Vachya + Samaya + Lakar 20-Q drill", "Micro-Chunk + Drill", "From your core notes.", "25-min crisp drill."),
+        t("IT-402", "Confirm practical file / viva readiness", "Setup / Practical", "Verify all school submission requirements.", "Check off once clear."),
+        REST_TASK
+      ]},
+      { date: "2027-01-27", phase: 2, week: "W5", tasks: [
+        t("Science", "Post-mortem Science Paper #2 (tag C/M/E)", "Review", "Patch missed equations, units & Bio keywords.", "Full-mark phrasing.", true),
+        t("SST", "Full Pol Sci + Geography detail blurt", "Reverse Feynman (Teach → Patch Blanks)", "3-min blurts; patch in second ink.", "Prep Paper #2."),
+        t("Maths", "Circles, Triangles & Stats spot-check (10 Qs)", "Micro-Chunk + Drill", "Proof & arithmetic accuracy.", "Daily anchor."),
+        t("Sanskrit", "Sandhi + Samas + Pratyay 25-Q timed drill", "Micro-Chunk + Drill", "Prep for Paper #3.", "Tier 1 focus."),
+        t("English", "Timed Reading × 2 passages (35 min)", "Mock", "Inference MCQs without overthinking.", "Speed."),
+        REST_TASK
+      ]},
+      { date: "2027-01-28", phase: 2, week: "W5", tasks: [
+        t("SST", "SST Timed Paper #2 (3 hr)", "Mock", "5 titled bullets + clean map section.", "Track time left.", true),
+        t("Maths", "8 quick Algebra / Mensuration Qs", "Micro-Chunk + Drill", "Daily anchor after mock.", "Short set."),
+        t("Sanskrit", "Chitra Lekhan + Patra quick check (20 min)", "Micro-Chunk + Drill", "Format & verb accuracy.", "Light touch."),
+        t("IT-402", "15-min Calc & Writer menu flash recall", "Reverse Feynman (Teach → Patch Blanks)", "Exact dialog names.", "Prep Paper #3."),
+        REST_TASK
+      ]},
+      { date: "2027-01-29", phase: 2, week: "W5", tasks: [
+        t("SST", "Post-mortem SST Paper #2 (tag C/M/E)", "Review", "Add only missing details to blurt sheet.", "Fast fix.", true),
+        t("Sanskrit", "Sanskrit Timed Paper #3 (3 hr)", "Mock", "Compare score vs Papers #1 & #2.", "Full timed.", true),
+        t("Maths", "Error Notebook re-solve (10 flagged Qs)", "Review", "Clear stubborn January slips.", "Daily anchor."),
+        t("Science", "Mixed Bio + Chem PYQ speed check (12 Qs)", "Micro-Chunk + Drill", "Heredity, Repro, Carbon, Metals.", "Light upkeep."),
+        REST_TASK
+      ]},
+      { date: "2027-01-30", phase: 2, week: "W5", tasks: [
+        t("English", "English Timed Paper #3 (3 hr)", "Mock", "Verify calm on-time completion & rule accuracy.", "Consistent finish.", true),
+        t("Sanskrit", "Patch Paper #3 missed grammar/vocab", "Review", "30-min cleanup.", "Tier 1 closure."),
+        t("IT-402", "IT-402 Timed Paper #3 (2 hr)", "Mock", "Final Phase 2 full IT mock.", "Check phrasing."),
+        t("Maths", "Formula card flip + 6 tough Qs", "Micro-Chunk + Drill", "Daily anchor.", "Sharp reflexes."),
+        REST_TASK
+      ]},
+      { date: "2027-01-31", phase: 2, week: "W5", tasks: [
+        t("Review", "Phase 2 wrap-up & full score audit", "Review", "Pick your 2 lowest-scoring subjects for extra mocks in Phase 3.", "Sets Feb priorities.", true),
+        t("English", "Post-mortem Paper #3 (grammar check)", "Review", "Confirm zero recurring concord/RS/modal slips.", "Brief check."),
+        t("IT-402", "Post-mortem Paper #3 (missed terms)", "Review", "Tiny last-week cue list.", "Tier 1 polish."),
+        t("SST", "Blank outline map drill #6 (~5 marks)", "Micro-Chunk + Drill", "10-min check.", "Weekly habit."),
+        t("Maths", "10 quick mixed PYQs", "Micro-Chunk + Drill", "Daily anchor.", "Smooth rhythm."),
+        REST_TASK
+      ]},
+      // Phase 3: Feb 1 – Feb 16 (16 days)
+      { date: "2027-02-01", phase: 3, week: "W6", tasks: [
+        t("Sanskrit", "Extra Mock: Lowest-Scoring Tier 1 Subject", "Mock", "Full timed paper in whichever of Sanskrit or IT-402 scored lower.", "Direct score lift.", true),
+        t("Maths", "10 mixed Geometry / Mensuration Qs", "Micro-Chunk + Drill", "Daily anchor.", "Sharp proofs."),
+        t("Science", "Physics Light + Electricity numericals (8 Qs)", "Micro-Chunk + Drill", "Signs & units check.", "Maintenance."),
+        t("SST", "1 weak Geo table + 2 5-mark Qs", "Micro-Chunk + Drill", "NCERT keyword bullets.", "High ROI."),
+        t("English", "15-min Grammar rapid mix", "Micro-Chunk + Drill", "Rule freshness.", "Light slot."),
+        REST_TASK
+      ]},
+      { date: "2027-02-02", phase: 3, week: "W6", tasks: [
+        t("Review", "Post-mortem yesterday's Tier 1 mock", "Review", "Log C/M/E onto crisp 1-page last-week sheet.", "Zero fluff.", true),
+        t("Maths", "Maths Timed Paper #3 (3 hr)", "Mock", "Aim for zero careless slips & neat step presentation.", "Exam calm.", true),
+        t("Sanskrit", "20-min Shabdroop/Dhaturoop/Lakar flash", "Reverse Feynman (Teach → Patch Blanks)", "Oral recall from notes.", "Light touch."),
+        t("IT-402", "15-min Part A keywords check", "Reverse Feynman (Teach → Patch Blanks)", "Exact CBSE wording.", "Quick upkeep."),
+        REST_TASK
+      ]},
+      { date: "2027-02-03", phase: 3, week: "W6", tasks: [
+        t("Science", "Extra Mock: Lowest-Scoring Tier 2 Subject", "Mock", "Full timed paper in Science, SST, or Maths needing biggest lift.", "Targeted push.", true),
+        t("Maths", "Re-solve 8 flagged errors from Paper #3", "Review", "Daily anchor.", "Clean verification."),
+        t("Sanskrit", "Apthit + Patra + Chitra speed check (35 min)", "Micro-Chunk + Drill", "Easy writing/reading marks.", "High yield."),
+        t("English", "1 timed Writing prompt (15 min)", "Mock", "Strict stopwatch.", "Pacing."),
+        REST_TASK
+      ]},
+      { date: "2027-02-04", phase: 3, week: "W6", tasks: [
+        t("Review", "Post-mortem yesterday's Tier 2 mock", "Review", "Update only missing facts/formulas.", "Surgical repair.", true),
+        t("Sanskrit", "Shemushi rapid summary + vocab sweep", "Reverse Feynman (Teach → Patch Blanks)", "Oral run-through of board-assessed chapters.", "No re-reads."),
+        t("IT-402", "Part B full unit workflow rapid check", "Reverse Feynman (Teach → Patch Blanks)", "Mentally trace Writer, Calc, Base, Safety.", "Check fuzzy menus."),
+        t("Maths", "10 quick Algebra / Trig / Stats Qs", "Micro-Chunk + Drill", "Daily anchor.", "Warm reflexes."),
+        t("SST", "History + Pol Sci key-dates & terms blurt", "Reverse Feynman (Teach → Patch Blanks)", "Fast detail recall.", "25-min sweep."),
+        REST_TASK
+      ]},
+      { date: "2027-02-05", phase: 3, week: "W6", tasks: [
+        t("Sanskrit", "Sanskrit Extra Timed Paper (3 hr)", "Mock", "Final full timed Sanskrit mock before exam ramp.", "Tier 1 lock.", true),
+        t("Maths", "8 quick Circles / Triangles / Mensuration Qs", "Micro-Chunk + Drill", "Daily anchor.", "Streak intact."),
+        t("Science", "Chemistry Ch 4 + Ch 3 equation flash sheet", "Micro-Chunk + Drill", "10 high-yield reactions from memory.", "20-min recall."),
+        t("SST", "Blank outline map drill #7 (~5 marks)", "Micro-Chunk + Drill", "Under 10 min.", "Weekly lock."),
+        REST_TASK
+      ]},
+      { date: "2027-02-06", phase: 3, week: "W6", tasks: [
+        t("Sanskrit", "Post-mortem Sanskrit mock (last patch)", "Review", "Final 1-page cheat sheet tweaks.", "Short & surgical.", true),
+        t("Science", "Science Timed Paper #3 (3 hr)", "Mock", "Final Science stamina check with section splits.", "Clean layout."),
+        t("IT-402", "15-min DBMS & Calc Q recall", "Micro-Chunk + Drill", "8 textbook-phrased Qs.", "Crisp."),
+        t("Maths", "Formula flip + 6 quick PYQs", "Micro-Chunk + Drill", "Light anchor.", "Avoid fatigue."),
+        REST_TASK
+      ]},
+      { date: "2027-02-07", phase: 3, week: "W6", tasks: [
+        t("Science", "Post-mortem Science Paper #3", "Review", "Labels, units & balancing check.", "Short review.", true),
+        t("SST", "SST Timed Paper #3 (3 hr)", "Mock", "Final full SST mock — 5 bullets + map.", "Lock execution."),
+        t("English", "15-min Grammar trap card scan", "Review", "10 mixed items.", "Rule precision."),
+        t("Review", "Weekly Error Notebook sync (W6)", "Review", "Tiny final-week list.", "Sunday wrap."),
+        REST_TASK
+      ]},
+      { date: "2027-02-08", phase: 3, week: "W7", tasks: [
+        t("SST", "Post-mortem SST Paper #3", "Review", "Patch last Geo/Hist/Eco slips onto blurt sheet.", "Fast cleanup.", true),
+        t("IT-402", "IT-402 Final Timed Paper (2 hr)", "Mock", "Confirm terms & Part A/B speed.", "Final IT mock."),
+        t("Maths", "12 mixed high-yield PYQs", "Micro-Chunk + Drill", "1–2 per core chapter.", "Daily anchor."),
+        t("Sanskrit", "20-min grammar & writing format review", "Micro-Chunk + Drill", "Trigger scan.", "Maintenance."),
+        REST_TASK
+      ]},
+      { date: "2027-02-09", phase: 3, week: "W7", tasks: [
+        t("English", "English Final Timed Check (3 hr)", "Mock", "Calm completion with 10+ minutes to spare.", "Completes mocks!", true),
+        t("IT-402", "Post-mortem final IT mock", "Review", "Save tiny cue list of missed menus.", "Quick review."),
+        t("Maths", "Error Notebook top-8 tough Qs", "Review", "Solve cleanly without peeking.", "Daily anchor."),
+        t("Science", "Ray diagrams + Bio crosses rapid draw", "Micro-Chunk + Drill", "15-min visual check.", "Light."),
+        REST_TASK
+      ]},
+      { date: "2027-02-10", phase: 3, week: "W7", tasks: [
+        t("Maths", "High-yield formula & theorem rapid recall", "Reverse Feynman (Teach → Patch Blanks)", "No new full notes from today! Theorems, identities + 8 Qs.", "Pure recall.", true),
+        t("Science", "High-yield reactions, formulas & diagrams recall", "Reverse Feynman (Teach → Patch Blanks)", "Chem Ch 4/3, Physics signs/formulas, Bio terms.", "Sharp pass."),
+        t("Sanskrit", "Shabdroop, Dhaturoop & grammar tables", "Reverse Feynman (Teach → Patch Blanks)", "Oral ending & trigger check.", "High yield."),
+        t("IT-402", "Part A + B definition flash scan", "Reverse Feynman (Teach → Patch Blanks)", "20-min scan.", "Light."),
+        REST_TASK
+      ]},
+      { date: "2027-02-11", phase: 3, week: "W7", tasks: [
+        t("SST", "Full Error Notebook & blurt-sheet sweep", "Reverse Feynman (Teach → Patch Blanks)", "Read only second-color missing details.", "High speed.", true),
+        t("SST", "Final blank map check (~5 marks)", "Micro-Chunk + Drill", "10-min verification.", "Easy marks."),
+        t("English", "1-page Grammar trap card + themes glance", "Reverse Feynman (Teach → Patch Blanks)", "Calm review.", "Light."),
+        t("Maths", "10 quick confidence-builder PYQs", "Micro-Chunk + Drill", "Smooth warm-up.", "Daily anchor."),
+        REST_TASK
+      ]},
+      { date: "2027-02-12", phase: 3, week: "W7", tasks: [
+        t("Sanskrit", "Writing formats + Shemushi vocab flash", "Reverse Feynman (Teach → Patch Blanks)", "Patra/Chitra formats & key words.", "Steady.", true),
+        t("IT-402", "Key practical & menu workflow glance", "Setup / Practical", "Confirm Writer, Calc, Base menu names.", "Light."),
+        t("Science", "Error Notebook C/M/E sweep (all branches)", "Review", "Only previously missed items.", "Short pass."),
+        t("Maths", "Final tricky-proof spot check (6 Qs)", "Micro-Chunk + Drill", "Clean steps.", "Daily anchor."),
+        REST_TASK
+      ]},
+      { date: "2027-02-13", phase: 3, week: "W7", tasks: [
+        t("Review", "All-subject Error Notebook master scan", "Review", "Notice how few weak spots remain.", "Confidence reset.", true),
+        t("Review", "Confirm Feb 17 opening exam logistics", "Setup / Practical", "Admit card, stationery, center timing & opening subject.", "Zero morning stress."),
+        t("Maths", "6 light warm-up problems", "Micro-Chunk + Drill", "Calm rhythm.", "Short."),
+        t("Sanskrit", "15-min gentle vocab/table recall", "Reverse Feynman (Teach → Patch Blanks)", "Protect energy.", "Stop at 8 PM."),
+        REST_TASK
+      ]},
+      { date: "2027-02-14", phase: 3, week: "W7", tasks: [
+        t("Review", "Final Ramp: Opening exam subject (~65% focus)", "Reverse Feynman (Teach → Patch Blanks)", "Summaries, formulas/rules & Error Notebook for Feb 17 opener.", "Confirmed date sheet.", true),
+        t("Review", "Final Ramp: Opening subject Q-practice (15–20 Qs)", "Micro-Chunk + Drill", "Short timed section for calm exam rhythm.", "Crisp."),
+        t("Review", "Light touch on 1 other subject (30 min)", "Reverse Feynman (Teach → Patch Blanks)", "Keep quietly warm.", "Optional if tired."),
+        REST_TASK
+      ]},
+      { date: "2027-02-15", phase: 3, week: "W8", tasks: [
+        t("Review", "Final Ramp: Opening subject weak-spot sweep", "Review", "1-page cheat sheets & diagrams/formats only.", "No new chapters.", true),
+        t("Review", "Final Ramp: Opening subject speed check (20 min)", "Micro-Chunk + Drill", "Verify handwriting clarity & pacing caps.", "Light warm-up."),
+        t("Review", "Pack exam bag & check alarm", "Setup / Practical", "Admit card, pens, pencil, ruler, water bottle.", "Stress-free."),
+        REST_TASK
+      ]},
+      { date: "2027-02-16", phase: 3, week: "W8", tasks: [
+        t("Review", "Exam Eve: Light cheat-sheet & formula glance", "Review", "Skip heavy mocks today — preserve stamina.", "Calm mind.", true),
+        t("Review", "Exam Eve: Visualize section timing plan", "Review", "Calm skip-and-return rule if a question stalls.", "Confidence."),
+        REST_TASK
+      ]}
+    ];
+
+    /* ============================================================
+       WEEKLY & PHASES DATA
+       ============================================================ */
+    const WEEKLY_DATA = [
+      { id: "W1", label: "Week 1", range: "Dec 28 – Jan 3", start: "2026-12-28", end: "2027-01-03", tasks: [
+        t("Sanskrit", "Karak/Upapad, Lot & Vidhiling, Ch 2–3, Apthit & Patra", "Full Loop", "Core grammar gaps + early Shemushi & writing formats."),
+        t("IT-402", "All 5 Part A units + confirm school practical rules", "Setup / Practical", "Employability Skills done in CBSE phrasing."),
+        t("Science", "Chem Ch 4 & Ch 3 full loops + Ch 1–2 Q refresh", "Full Loop", "Top Chemistry priorities locked with PYQs."),
+        t("SST", "History & Pol Sci Reverse-Feynman re-pass + map #1", "Reverse Feynman", "Missing dates, acts, treaties only."),
+        t("English", "Build 1-page rule-based Grammar trap sheet", "Micro-Chunk + Drill", "Tenses, Modals, Determiners, Concord, Reported Speech."),
+        t("Review", "Update single Error Notebook (W1)", "Review", "Tag lost points C / M / E.")
+      ]},
+      { id: "W2", label: "Week 2", range: "Jan 4 – Jan 10", start: "2027-01-04", end: "2027-01-10", tasks: [
+        t("Sanskrit", "Chitra/Anuwad, Ch 4–6, Sandhi, Samas & Pratyay", "Micro-Chunk + Drill", "1-page grammar tables + PYQs."),
+        t("IT-402", "All 4 Part B units hands-on on PC", "Setup / Practical", "Writer, Calc, Base menu paths + Safety."),
+        t("Science", "Finish Biology + Physics Light/Eye/Electricity", "Full Loop", "Diagrams, crosses & numericals."),
+        t("SST", "Geography tables & Economics re-pass + map #2", "Reverse Feynman", "Board-assessed portions only."),
+        t("English", "Timed Writing pair + theme mind-maps", "Mock", "Literature reward + pacing speed."),
+        t("Review", "Update Error Notebook (W2)", "Review", "Ready for full papers.")
+      ]},
+      { id: "W3", label: "Week 3", range: "Jan 11 – Jan 17", start: "2027-01-11", end: "2027-01-17", tasks: [
+        t("English", "First FULL timed 3-hr paper + post-mortem", "Mock", "Fix mid-term pacing dip."),
+        t("Sanskrit", "Untimed Paper #1 + patch gaps", "Mock", "Learn board phrasing."),
+        t("IT-402", "Untimed Paper #1 + Timed Paper #2 (2 hr)", "Mock", "Verify exact wording."),
+        t("Maths", "Maths Timed Paper #1 (3 hr) + C/M/E", "Mock", "Geometry, Mensuration, Stats check."),
+        t("Science", "Science Timed Paper #1 (3 hr) + section splits", "Mock", "Clean Phy/Chem/Bio formatting."),
+        t("Review", "Log W3 tuition tests & Error Notebook", "Review", "Adjust next week around real scores.")
+      ]},
+      { id: "W4", label: "Week 4", range: "Jan 18 – Jan 24", start: "2027-01-18", end: "2027-01-24", tasks: [
+        t("SST", "SST Timed Paper #1 + map drills #4 & #5", "Mock", "5 titled bullets per 5-mark Q."),
+        t("Sanskrit", "Sanskrit Timed Paper #2 (3 hr)", "Mock", "Completion speed check."),
+        t("English", "English Timed Paper #2 (3 hr)", "Mock", "Goal: zero unfinished Qs."),
+        t("Maths", "Maths Timed Paper #2 (3 hr) + weak-unit drills", "Mock", "10+ checking minutes."),
+        t("Review", "Update W4 Error Notebook & C/M/E trends", "Review", "Spot repeating slips.")
+      ]},
+      { id: "W5", label: "Week 5", range: "Jan 25 – Jan 31", start: "2027-01-25", end: "2027-01-31", tasks: [
+        t("Science", "Science Timed Paper #2 (3 hr)", "Mock", "Equations, units, Bio keywords."),
+        t("SST", "SST Timed Paper #2 + map drill #6", "Mock", "Geo/Eco details."),
+        t("Sanskrit", "Sanskrit Timed Paper #3 (3 hr)", "Mock", "Compare progression."),
+        t("English", "English Timed Paper #3 (3 hr)", "Mock", "Lock pacing rhythm."),
+        t("IT-402", "IT-402 Timed Paper #3 (2 hr) + practical check", "Mock", "Confirm submission status."),
+        t("Review", "Phase 2 Score Audit", "Review", "Pick 2 lowest subjects for extra Feb mocks.")
+      ]},
+      { id: "W6", label: "Week 6", range: "Feb 1 – Feb 7", start: "2027-02-01", end: "2027-02-07", tasks: [
+        t("Sanskrit", "Extra mock: lowest Tier 1 subject + patch", "Mock", "Direct score lift."),
+        t("Science", "Extra mock: lowest Tier 2 subject + patch", "Mock", "Targeted push."),
+        t("Maths", "Maths Timed Paper #3 (3 hr)", "Mock", "Zero careless slips."),
+        t("Science", "Science Timed Paper #3 (3 hr)", "Mock", "Final stamina check."),
+        t("SST", "SST Timed Paper #3 + map drill #7", "Mock", "Map lock."),
+        t("Review", "Update W6 Error Notebook", "Review", "Narrow final-week list.")
+      ]},
+      { id: "W7", label: "Week 7", range: "Feb 8 – Feb 14", start: "2027-02-08", end: "2027-02-14", tasks: [
+        t("IT-402", "Final IT timed check + menu glance", "Mock", "Lock terminology."),
+        t("English", "Final English timed check + grammar scan", "Mock", "Calm finishing."),
+        t("Review", "Pause new notes from Feb 10 (recall only)", "Reverse Feynman", "Formulas, reactions, blurts."),
+        t("Review", "Confirm Feb 17 opening exam logistics", "Setup / Practical", "Admit card, kit, center."),
+        t("Review", "Start Final Ramp Feb 14 (~65% opener)", "Reverse Feynman", "Protect 8 PM stop.")
+      ]},
+      { id: "W8", label: "Week 8", range: "Feb 15 – Feb 16", start: "2027-02-15", end: "2027-02-16", tasks: [
+        t("Review", "Light cheat-sheet glance for Feb 17 opener", "Review", "No heavy mocks."),
+        t("Review", "Pack exam bag & check alarm", "Setup / Practical", "Calm morning prep."),
+        t("Review", "Protect 8 PM wind-down & 8h sleep", "Rest Anchor", "Ready for Feb 17.")
+      ]}
+    ];
+
+    const PHASES_DATA = [
+      { id: 1, name: "Phase 1", dates: "Dec 28 – Jan 13", subtitle: "Heavy Catch-Up & Core Lock",
+        goal: "Bring Sanskrit & IT-402 to test-ready, finish Chem Ch 4/3, all Physics & Bio, full SST re-pass, and English grammar/pacing fixes.",
+        groups: [
+          { title: "Tier 1 Catch-Up", tasks: [
+            t("Sanskrit", "Karak/Upapad + Lot & Vidhiling lakar", "Micro-Chunk + Drill", "1-page tables + practice Qs."),
+            t("Sanskrit", "Shemushi Ch 2 onward (4-step pass)", "Full Loop", "Text → meaning → key terms → back exercises."),
+            t("Sanskrit", "Apthit, Patra, Chitra, Anuwad & Sandhi/Samas/Pratyay", "Micro-Chunk + Drill", "High-ROI writing + grammar + PYQs."),
+            t("Sanskrit", "Untimed Sample Paper #1 + patch gaps", "Mock", "Learn board phrasing."),
+            t("IT-402", "Syllabus + confirm school practical rules", "Setup / Practical", "Check viva/file requirements."),
+            t("IT-402", "Part A (all 5 Employability units)", "Full Loop", "Exact CBSE wording."),
+            t("IT-402", "Part B hands-on on PC (Writer/Calc/Base/Safety)", "Setup / Practical", "Click through menus + Qs."),
+            t("IT-402", "Untimed Sample Paper #1 + patch menus", "Mock", "Map exam expectations.")
+          ]},
+          { title: "Science & Maths", tasks: [
+            t("Science", "Chemistry Ch 4 (Carbon) full loop + PYQs", "Full Loop", "Top Chem priority."),
+            t("Science", "Chemistry Ch 3 (Metals) + Ch 1–2 Q refresh", "Full Loop", "Equations & metallurgy."),
+            t("Science", "Biology: finish Control + Repro, Heredity, Our Env", "Full Loop", "Diagrams & crosses."),
+            t("Science", "Physics: all 4 chapters + numericals", "Reverse Feynman", "Light, Eye, Electricity, Magnetic."),
+            t("Maths", "Daily maintenance (Geometry, Mensuration, Stats/Prob)", "Micro-Chunk + Drill", "No full-note rewrites.")
+          ]},
+          { title: "Social Science & English", tasks: [
+            t("SST", "History & Pol Sci Reverse-Feynman re-pass", "Reverse Feynman", "Details only."),
+            t("SST", "Geography tables & Economics re-pass", "Reverse Feynman", "Board-assessed portions."),
+            t("SST", "3 blank map drills + 5-mark bullets", "Micro-Chunk + Drill", "~5 guaranteed marks."),
+            t("English", "1-page Grammar trap sheet + drills", "Micro-Chunk + Drill", "Rule-based accuracy."),
+            t("English", "First FULL timed 3-hr paper #1 (Jan 11)", "Mock", "Fix mid-term pacing.")
+          ]}
+        ]
+      },
+      { id: 2, name: "Phase 2", dates: "Jan 14 – Jan 31", subtitle: "Tuition Tests & Timed Mocks",
+        goal: "Shift to timed exam execution: ~1 full mock every 2–3 days across all 6 subjects, tagging every lost mark C / M / E.",
+        groups: [
+          { title: "Tests & Timed Mocks", tasks: [
+            t("Maths", "Maths Timed Papers #1 & #2 (3 hr)", "Mock", "Track speed & careless slips."),
+            t("Science", "Science Timed Papers #1 & #2 (3 hr)", "Mock", "Clean Phy/Chem/Bio section splits."),
+            t("SST", "SST Timed Papers #1 & #2 (3 hr)", "Mock", "5 titled bullets + map speed."),
+            t("Sanskrit", "Sanskrit Timed Papers #2 & #3 (3 hr)", "Mock", "Track completion."),
+            t("English", "English Timed Papers #2 & #3 (3 hr)", "Mock", "Zero unfinished Qs."),
+            t("IT-402", "IT-402 Timed Papers #2 & #3 (2 hr)", "Mock", "Confirm Part A/B terms.")
+          ]},
+          { title: "Error Patching & Upkeep", tasks: [
+            t("Review", "Tag every tuition test & mock error C / M / E", "Review", "Concept, Missing detail, Careless."),
+            t("Maths", "Daily 10–15 Q maintenance + Error re-solves", "Micro-Chunk + Drill", "Keep Maths sharp."),
+            t("SST", "Weekly blank map drills (#4–#6)", "Micro-Chunk + Drill", "Fresh recall."),
+            t("IT-402", "Verify school practical file / viva status", "Setup / Practical", "No Feb surprises.")
+          ]}
+        ]
+      },
+      { id: 3, name: "Phase 3", dates: "Feb 1 – Feb 16", subtitle: "Final Polish & Exam Ramp",
+        goal: "Extra mocks in weak subjects (Feb 1–9), high-yield recall only (Feb 10–13), and ramp for Feb 17 opener (Feb 14–16).",
+        groups: [
+          { title: "Extra Mocks & Polish (Feb 1–9)", tasks: [
+            t("Sanskrit", "Extra mock in lowest Tier 1 subject", "Mock", "Final push."),
+            t("Science", "Extra mock in lowest Tier 2 subject", "Mock", "Targeted lift."),
+            t("Maths", "Final round of timed mocks (all 6 subjects)", "Mock", "Lock calm stamina.")
+          ]},
+          { title: "High-Yield Recall & Ramp (Feb 10–16)", tasks: [
+            t("Review", "Pause new notes — cheat sheets & Error Notebook", "Reverse Feynman", "Formulas, reactions, blurts."),
+            t("SST", "Final blank map check (~5 marks)", "Micro-Chunk + Drill", "10-min verification."),
+            t("Review", "Confirm Feb 17 logistics (admit card, kit, center)", "Setup / Practical", "Calm exam morning."),
+            t("Review", "Feb 14–16 Final Ramp (~65% opening subject)", "Reverse Feynman", "Rest & 8 PM cutoff.")
+          ]}
+        ]
+      }
+    ];
+
+    /* ============================================================
+       STATE PERSISTENCE
+       ============================================================ */
+    function defaultState() {
+      return {
+        theme: "light",
+        displayName: "Scholar",
+        cloak: "sage",
+        hair: 0,
+        checked: {},        // key -> true
+        dayMode: {},        // iso -> "home" | "school" | "busy"
+        activityShuffle: {},// iso -> index offset
+        activityDone: {},   // iso -> true
+        busyShowSq: {},     // iso -> true
+        trees: [],          // { id, species, durationMin, subject, date, sapling, xp }
+        badgesUnlocked: {}, // badgeId -> iso date unlocked
+        soundType: "off",   // "off" | "rain" | "brown"
+        soundVol: 0.25,
+        timer: {
+          mode: "timer",    // "timer" | "stopwatch"
+          presetMin: 25,
+          species: "oak",
+          subject: "General",
+          running: false,
+          paused: false,
+          startedAt: null,
+          accumulatedMs: 0,
+          targetMs: 25 * 60 * 1000
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        const def = defaultState();
+        return {
+          ...def, ...p,
+          checked: p.checked || {},
+          dayMode: p.dayMode || {},
+          activityShuffle: p.activityShuffle || {},
+          activityDone: p.activityDone || {},
+          busyShowSq: p.busyShowSq || {},
+          trees: Array.isArray(p.trees) ? p.trees : [],
+          badgesUnlocked: p.badgesUnlocked || {},
+          timer: { ...def.timer, ...(p.timer || {}) }
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    /* UI ephemeral state */
+    let activeTab = "daily";
+    let selectedDayISO = TODAY_ISO;
+    let showAllDaysGrid = false;
+    let selectedWeekIdx = Math.max(0, WEEKLY_DATA.findIndex(w => TODAY_ISO >= w.start && TODAY_ISO <= w.end));
+    let activePhaseId = 1;
+    let groveFilter = "All";
+    let selectedTreeId = null;
+    const openInfoIds = new Set();
+    let timerInterval = null;
+    let audioCtx = null, audioNode = null, audioGain = null;
+
+    /* ============================================================
+       DAY MODE DEFAULT (Weekends Home, Feb 14–16 Busy)
+       ============================================================ */
+    function getDayMode(iso) {
+      if (state.dayMode[iso]) return state.dayMode[iso];
+      if (iso >= "2027-02-14") return "busy";
+      return "home";
+    }
+
+    /* ============================================================
+       KEYS & DETERMINISTIC XP + LEVEL CALCULATION
+       ============================================================ */
+    function dKey(iso, idx) { return `d:${iso}:${idx}`; }
+    function wKey(wid, idx) { return `w:${wid}:${idx}`; }
+    function pKey(pid, gi, ti) { return `p:${pid}:${gi}:${ti}`; }
+
+    function getLevelInfo(totalXp) {
+      let lv = 1;
+      let curBase = 0;
+      while (lv < MAX_LEVEL) {
+        const req = xpForNextLevel(lv);
+        if (totalXp >= curBase + req) {
+          curBase += req;
+          lv++;
+        } else {
+          break;
+        }
+      }
+      const isMax = lv >= MAX_LEVEL;
+      const span = isMax ? 1 : xpForNextLevel(lv);
+      const inLevel = isMax ? 1 : Math.max(0, totalXp - curBase);
+      const pct = isMax ? 100 : Math.min(100, Math.round((inLevel / span) * 100));
+      const nextXpLeft = isMax ? 0 : Math.max(0, span - inLevel);
+      const tierLv = getEvoTierLevel(lv);
+      const title = EVO_TITLES[tierLv] || "Seed Keeper";
+      const nextEvoLv = getNextEvoLevel(lv);
+      const nextEvoXpLeft = nextEvoLv ? Math.max(0, getCumulativeXpForLevel(nextEvoLv) - totalXp) : 0;
+      return { lv, isMax, title, tierLv, curBase, span, inLevel, pct, nextXpLeft, nextEvoLv, nextEvoXpLeft, totalXp };
+    }
+
+    function computeDailyXp(iso) {
+      const day = DAILY_DATA.find(d => d.date === iso);
+      if (!day) return 0;
+      let xp = 0;
+      day.tasks.forEach((task, i) => {
+        if (state.checked[dKey(iso, i)]) {
+          const meta = SUBJECT_META[task.subject] || SUBJECT_META.Review;
+          xp += meta.xp;
+        }
+      });
+      if (state.activityDone[iso]) {
+        xp += isWeekend(iso) ? 30 : 15;
+      }
+      state.trees.forEach(tr => {
+        if (tr.date === iso) xp += (tr.xp || 0);
+      });
+      return xp;
+    }
+
+    function computeMetrics() {
+      let mainXp = 0, weeklyPhaseXp = 0, optXp = 0, forestXp = 0, badgeXp = 0;
+      let mainTasksDone = 0, restDone = 0;
+      let subjCount = { Sanskrit: 0, "IT-402": 0, Maths: 0, Science: 0, SST: 0, English: 0 };
+      let physicsDone = 0, carbonDone = 0, mockCount = 0;
+      const activeDays = new Set();
+
+      DAILY_DATA.forEach(d => {
+        d.tasks.forEach((task, i) => {
+          if (state.checked[dKey(d.date, i)]) {
+            const meta = SUBJECT_META[task.subject] || SUBJECT_META.Review;
+            mainXp += meta.xp;
+            mainTasksDone++;
+            activeDays.add(d.date);
+            if (task.subject === "Rest") restDone++;
+            if (subjCount[task.subject] !== undefined) subjCount[task.subject]++;
+            if (task.subject === "Science" && /physics/i.test(task.label)) physicsDone++;
+            if (task.subject === "Science" && /chemistry ch [34]/i.test(task.label)) carbonDone++;
+            if (task.method === "Mock") mockCount++;
+          }
+        });
+      });
+
+      WEEKLY_DATA.forEach(w => {
+        w.tasks.forEach((task, i) => {
+          if (state.checked[wKey(w.id, i)]) {
+            weeklyPhaseXp += 60;
+            mainTasksDone++;
+            if (task.method === "Mock") mockCount++;
+          }
+        });
+      });
+
+      PHASES_DATA.forEach(p => {
+        p.groups.forEach((g, gi) => {
+          g.tasks.forEach((task, ti) => {
+            if (state.checked[pKey(p.id, gi, ti)]) {
+              weeklyPhaseXp += 100;
+              mainTasksDone++;
+              if (task.method === "Mock") mockCount++;
+            }
+          });
+        });
+      });
+
+      let sideQuestsDone = 0, weekendQuestsDone = 0;
+      Object.keys(state.activityDone).forEach(iso => {
+        if (state.activityDone[iso]) {
+          sideQuestsDone++;
+          if (isWeekend(iso)) { optXp += 30; weekendQuestsDone++; }
+          else optXp += 15;
+        }
+      });
+
+      let focusMin = 0, deepSession = false;
+      state.trees.forEach(tr => {
+        forestXp += tr.xp || 0;
+        focusMin += tr.durationMin || 0;
+        if ((tr.durationMin || 0) >= 40) deepSession = true;
+      });
+
+      const baseTotal = mainXp + weeklyPhaseXp + optXp + forestXp;
+      const badges = getBadgeDefs({
+        mainTasksDone, activeDays: activeDays.size, restDone, subjCount,
+        physicsDone, carbonDone, mockCount, treesCount: state.trees.length,
+        focusMin, deepSession, sideQuestsDone, weekendQuestsDone,
+        prelimLv: getLevelInfo(baseTotal).lv
+      });
+
+      badges.forEach(b => {
+        if (state.badgesUnlocked[b.id]) badgeXp += b.xp;
+      });
+
+      const totalXp = baseTotal + badgeXp;
+      const lvInfo = getLevelInfo(totalXp);
+      return { mainXp, weeklyPhaseXp, optXp, forestXp, badgeXp, totalXp, lvInfo, badges, focusMin, activeDays: activeDays.size, mainTasksDone };
+    }
+
+    function getBadgeDefs(m) {
+      return [
+        // Daily Consistency & Rest
+        { id: "first_leaf",   cat: "Daily Consistency", icon: "🌱", title: "First Leaf", desc: "Complete 1 main task.", cur: m.mainTasksDone, max: 1, xp: 40 },
+        { id: "steady_start", cat: "Daily Consistency", icon: "🌤️", title: "Steady Start", desc: "Active on 3 different days.", cur: m.activeDays, max: 3, xp: 40 },
+        { id: "two_week",     cat: "Daily Consistency", icon: "🗓️", title: "Two-Week Finder", desc: "Active on 14 different days.", cur: m.activeDays, max: 14, xp: 80 },
+        { id: "halfway",      cat: "Daily Consistency", icon: "🧭", title: "Halfway Horizon", desc: "Complete 50 main tasks.", cur: m.mainTasksDone, max: 50, xp: 80 },
+        { id: "centurion",    cat: "Daily Consistency", icon: "✨", title: "Centurion", desc: "Complete 100 main tasks.", cur: m.mainTasksDone, max: 100, xp: 120 },
+        { id: "rest_5",       cat: "Daily Consistency", icon: "🌙", title: "8 PM Guardian", desc: "Check 8 PM wind-down 5 times.", cur: m.restDone, max: 5, xp: 40 },
+        { id: "rest_15",      cat: "Daily Consistency", icon: "🛌", title: "Rest Master", desc: "Check 8 PM wind-down 15 times.", cur: m.restDone, max: 15, xp: 80 },
+        // Tier 1 & Subject Mastery
+        { id: "sanskrit_8",   cat: "Tier 1 & Subjects", icon: "📜", title: "Sanskrit Spark", desc: "Complete 8 Sanskrit tasks.", cur: m.subjCount.Sanskrit, max: 8, xp: 60 },
+        { id: "it_8",         cat: "Tier 1 & Subjects", icon: "💻", title: "Coder's Shortcut", desc: "Complete 8 IT-402 tasks.", cur: m.subjCount["IT-402"], max: 8, xp: 60 },
+        { id: "carbon_conq",  cat: "Tier 1 & Subjects", icon: "⚗️", title: "Carbon Conqueror", desc: "Finish Chem Ch 3 & Ch 4 tasks.", cur: m.carbonDone, max: 5, xp: 80 },
+        { id: "physics_5",    cat: "Tier 1 & Subjects", icon: "🔭", title: "Physics Sharp", desc: "Complete 5 Physics tasks.", cur: m.physicsDone, max: 5, xp: 60 },
+        { id: "sst_6",        cat: "Tier 1 & Subjects", icon: "🗺️", title: "Map & Story", desc: "Complete 6 SST tasks.", cur: m.subjCount.SST, max: 6, xp: 60 },
+        { id: "english_5",    cat: "Tier 1 & Subjects", icon: "✒️", title: "Rule & Rhyme", desc: "Complete 5 English tasks.", cur: m.subjCount.English, max: 5, xp: 50 },
+        { id: "maths_10",     cat: "Tier 1 & Subjects", icon: "📐", title: "Maths Anchor", desc: "Complete 10 Maths tasks.", cur: m.subjCount.Maths, max: 10, xp: 60 },
+        // Forest Growth
+        { id: "tree_1",       cat: "Forest Growth", icon: "🌿", title: "First Sapling", desc: "Plant 1 tree in your forest.", cur: m.treesCount, max: 1, xp: 40 },
+        { id: "tree_5",       cat: "Forest Growth", icon: "🌲", title: "Small Copse", desc: "Plant 5 trees in your forest.", cur: m.treesCount, max: 5, xp: 60 },
+        { id: "tree_15",      cat: "Forest Growth", icon: "🌳", title: "Woodland Grove", desc: "Plant 15 trees OR log 5+ hrs.", cur: Math.max(m.treesCount, Math.floor(m.focusMin / 20)), max: 15, xp: 100 },
+        { id: "deep_roots",   cat: "Forest Growth", icon: "⏳", title: "Deep Roots", desc: "Finish one 40+ min focus session.", cur: m.deepSession ? 1 : 0, max: 1, xp: 50 },
+        // Optional Quests & Balance
+        { id: "sq_3",         cat: "Optional Quests & Balance", icon: "🎨", title: "Side-Quest Explorer", desc: "Finish 3 optional activities.", cur: m.sideQuestsDone, max: 3, xp: 40 },
+        { id: "poet_prog",    cat: "Optional Quests & Balance", icon: "🐍", title: "Poet-Programmer", desc: "Complete 1 weekend project.", cur: m.weekendQuestsDone, max: 1, xp: 50 },
+        { id: "mock_5",       cat: "Mock Exams & Tests", icon: "📝", title: "Mock Challenger", desc: "Complete 5 mock/paper tasks.", cur: m.mockCount, max: 5, xp: 80 },
+        { id: "mock_12",      cat: "Mock Exams & Tests", icon: "🎯", title: "Exam Stamina", desc: "Complete 12 mock/paper tasks.", cur: m.mockCount, max: 12, xp: 120 },
+        // Level Milestones
+        { id: "lv_5",         cat: "Level Milestones", icon: "🌱", title: "Level 5 · Sprout Scout", desc: "Reach Level 5 avatar evolution.", cur: m.prelimLv, max: 5, xp: 50 },
+        { id: "lv_10",        cat: "Level Milestones", icon: "🍀", title: "Level 10 · Moss Apprentice", desc: "Reach Level 10 avatar evolution.", cur: m.prelimLv, max: 10, xp: 70 },
+        { id: "lv_20",        cat: "Level Milestones", icon: "🌲", title: "Level 20 · Cedar Wayfarer", desc: "Reach Level 20 avatar evolution.", cur: m.prelimLv, max: 20, xp: 90 },
+        { id: "lv_25",        cat: "Level Milestones", icon: "📖", title: "Level 25 · Grove Scholar", desc: "Reach Level 25 avatar evolution.", cur: m.prelimLv, max: 25, xp: 100 },
+        { id: "lv_35",        cat: "Level Milestones", icon: "🪶", title: "Level 35 · Timber Chronicler", desc: "Reach Level 35 avatar evolution.", cur: m.prelimLv, max: 35, xp: 120 },
+        { id: "lv_50",        cat: "Level Milestones", icon: "👑", title: "Level 50 · Canopy Sage", desc: "Reach the ultimate Level 50 form.", cur: m.prelimLv, max: 50, xp: 150 }
+      ];
+    }
+
+    let lastKnownLv = getLevelInfo(computeMetrics().totalXp).lv;
+    function syncUnlocksAndLevel(silent) {
+      const m = computeMetrics();
+      let newBadges = [];
+      m.badges.forEach(b => {
+        if (b.cur >= b.max && !state.badgesUnlocked[b.id]) {
+          state.badgesUnlocked[b.id] = TODAY_ISO;
+          newBadges.push(b);
+        }
+      });
+      if (newBadges.length) saveState();
+
+      const updated = computeMetrics();
+      if (!silent) {
+        newBadges.forEach(b => showToast(`Badge unlocked: ${b.title} (+${b.xp} XP)`));
+        if (updated.lvInfo.lv > lastKnownLv) {
+          const prevTier = getEvoTierLevel(lastKnownLv);
+          const newTier = getEvoTierLevel(updated.lvInfo.lv);
+          const chip = document.getElementById("headerLevelChip");
+          if (chip) {
+            chip.classList.remove("bounce");
+            void chip.offsetWidth;
+            chip.classList.add("bounce");
+          }
+          if (newTier > prevTier) {
+            openLevelUpModal(updated.lvInfo, prevTier, newTier);
+          } else {
+            const nxt = updated.lvInfo.nextEvoLv;
+            showToast(nxt
+              ? `Level Up! Reached Lv ${updated.lvInfo.lv} — ${nxt - updated.lvInfo.lv} lvls to Lv ${nxt} avatar`
+              : `Level Up! Reached Lv ${updated.lvInfo.lv}`);
+          }
+        }
+      }
+      lastKnownLv = updated.lvInfo.lv;
+      updateHeader(updated);
+    }
+
+    /* ============================================================
+       EVOLVING 11-TIER INLINE SVG AVATAR (Every 5 Levels)
+       ============================================================ */
+    function renderAvatarSVG(level, cloakKey, hairIdx) {
+      const c = CLOAK_COLORS[cloakKey] || CLOAK_COLORS.sage;
+      const tier = getEvoTierLevel(level);
+      const tIdx = EVO_LEVELS.indexOf(tier) + 1; // 1..11
+
+      const hairStyles = [
+        `<path d="M38 48 C38 28, 82 28, 82 48 C78 38, 60 36, 42 46 Z" fill="#3B332E"/>
+         <path d="M39 46 C36 52, 37 60, 41 62 C41 55, 43 49, 46 46 Z" fill="#3B332E"/>`,
+        `<circle cx="44" cy="40" r="9" fill="#3B332E"/><circle cx="56" cy="34" r="10" fill="#3B332E"/>
+         <circle cx="70" cy="36" r="10" fill="#3B332E"/><circle cx="78" cy="44" r="8" fill="#3B332E"/>`,
+        `<path d="M35 64 C32 32, 88 32, 85 64 C83 50, 77 39, 60 38 C43 39, 37 50, 35 64 Z" fill="#3B332E"/>`
+      ];
+
+      // Backdrop & Halo layers
+      let backdrop = `<circle cx="60" cy="60" r="56" fill="rgba(132,169,140,0.10)"/>`;
+      if (tIdx >= 3) backdrop += `<circle cx="60" cy="60" r="54" fill="none" stroke="${c.light}" stroke-width="1.4" opacity="0.55"/>`;
+      if (tIdx >= 5) backdrop += `<path d="M18 82 C16 44, 34 22, 60 20 C86 22, 104 44, 102 82" fill="none" stroke="${c.light}" stroke-width="1.8" opacity="0.6"/>`;
+      if (tIdx >= 6) backdrop += `<circle cx="60" cy="60" r="55" fill="none" stroke="${c.trim}" stroke-width="1.5" opacity="0.65"/>`;
+      if (tIdx >= 7) backdrop += `<circle cx="24" cy="28" r="1.8" fill="${c.trim}"/><circle cx="96" cy="26" r="1.8" fill="${c.trim}"/><circle cx="88" cy="18" r="1.3" fill="${c.trim}"/>`;
+      if (tIdx >= 9) backdrop += `<circle cx="60" cy="60" r="56" fill="rgba(198,146,73,0.08)" stroke="${c.trim}" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="20" cy="46" r="1.6" fill="${c.trim}"/><circle cx="100" cy="44" r="1.6" fill="${c.trim}"/>`;
+      if (tIdx >= 10) backdrop += `<circle cx="60" cy="60" r="50" fill="none" stroke="${c.light}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7"/>`;
+      if (tIdx === 11) backdrop += `<circle cx="60" cy="60" r="56" fill="rgba(198,146,73,0.14)" stroke="${c.trim}" stroke-width="2"/>
+        <path d="M18 86 Q10 48 34 22 M102 86 Q110 48 86 22" fill="none" stroke="${c.light}" stroke-width="3" stroke-linecap="round" opacity="0.75"/>`;
+
+      // Cloak / Tunic evolution
+      let cloak = `<path d="M28 114 C30 88, 45 77, 60 77 C75 77, 90 88, 92 114 Z" fill="${c.main}"/>`;
+      if (tIdx >= 2) {
+        // Woven scarf + satchel strap
+        cloak += `<path d="M40 79 C48 88, 72 88, 80 79 C76 91, 44 91, 40 79 Z" fill="${c.light}"/>
+                  <line x1="40" y1="84" x2="76" y2="112" stroke="#8C6D4F" stroke-width="3.2" opacity="0.85"/>`;
+      }
+      if (tIdx >= 3) {
+        // Scroll / notebook in satchel + hood trim + moss emblem
+        cloak += `<rect x="64" y="96" width="12" height="15" rx="2" fill="#EFE6D5" stroke="#8C6D4F" stroke-width="1.2" transform="rotate(-12 70 103)"/>
+                  <path d="M36 78 C46 84, 74 84, 84 78" fill="none" stroke="${c.trim}" stroke-width="2"/>`;
+      }
+      if (tIdx >= 4) {
+        // Layered shoulder capelet
+        cloak += `<path d="M20 112 C22 84, 42 74, 60 74 C78 74, 98 84, 100 112 L84 100 L60 108 L36 100 Z" fill="${c.main}" stroke="${c.light}" stroke-width="1.2"/>`;
+      }
+      if (tIdx >= 5) {
+        // Embroidered collar border
+        cloak += `<path d="M28 96 Q60 108 92 96" fill="none" stroke="${c.trim}" stroke-width="2" stroke-dasharray="3 2"/>`;
+      }
+      if (tIdx >= 6) {
+        // Brass leaf clasp
+        cloak += `<polygon points="60,84 65,91 60,98 55,91" fill="${c.trim}"/>`;
+      }
+      if (tIdx >= 8) {
+        // Gold-trimmed layered mantle
+        cloak += `<path d="M20 114 C22 84, 42 74, 60 74 C78 74, 98 84, 100 114" fill="none" stroke="${c.trim}" stroke-width="2.4"/>`;
+      }
+      if (tIdx >= 10) {
+        // Grand embroidered runes/leaves
+        cloak += `<circle cx="44" cy="102" r="2.2" fill="${c.trim}"/><circle cx="76" cy="102" r="2.2" fill="${c.trim}"/>`;
+      }
+
+      // Accessories & Staff
+      let extras = "";
+      if (tIdx === 1) {
+        extras += `<path d="M84 30 C90 24, 96 26, 94 32 C89 34, 84 32, 84 30 Z" fill="#84A98C"/>`;
+      }
+      if (tIdx >= 2) {
+        // Sprouting shoulder twig
+        extras += `<path d="M82 78 L92 66" stroke="#7A5E42" stroke-width="2.2" stroke-linecap="round"/>
+                   <ellipse cx="94" cy="64" rx="5" ry="3" fill="#84A98C" transform="rotate(-25 94 64)"/>
+                   <ellipse cx="89" cy="69" rx="4" ry="2.5" fill="#6F9A7A" transform="rotate(35 89 69)"/>`;
+      }
+      if (tIdx >= 4) {
+        // Wooden walking staff + glowing bud
+        extras += `<line x1="18" y1="36" x2="22" y2="114" stroke="#7A5E42" stroke-width="3.2" stroke-linecap="round"/>
+                   <circle cx="18" cy="34" r="4.5" fill="#84A98C"/>`;
+      }
+      if (tIdx >= 5) {
+        // Hanging charm / lantern on staff
+        extras += `<line x1="18" y1="40" x2="12" y2="48" stroke="#7A5E42" stroke-width="1.2"/>
+                   <circle cx="12" cy="50" r="3.5" fill="${c.trim}" opacity="0.85"/>`;
+      }
+      if (tIdx >= 6) {
+        // Scholar spectacles + hovering study scroll
+        extras += `<circle cx="51" cy="56" r="5.8" fill="none" stroke="#3B332E" stroke-width="1.5"/>
+                   <circle cx="69" cy="56" r="5.8" fill="none" stroke="#3B332E" stroke-width="1.5"/>
+                   <line x1="57" y1="56" x2="63" y2="56" stroke="#3B332E" stroke-width="1.4"/>
+                   <rect x="92" y="42" width="14" height="10" rx="2" fill="#FFFDF9" stroke="${c.trim}" stroke-width="1.4"/>`;
+      }
+      if (tIdx >= 7) {
+        // Soft glowing lantern orb
+        extras += `<circle cx="18" cy="34" r="9" fill="${c.trim}" opacity="0.22"/>
+                   <circle cx="18" cy="34" r="5" fill="#F2D492"/>`;
+      }
+      if (tIdx >= 8) {
+        // Laurel-leaf circlet crown
+        extras += `<path d="M39 36 C48 25, 72 25, 81 36" fill="none" stroke="${c.trim}" stroke-width="2.2" stroke-linecap="round"/>`;
+      }
+      if (tIdx >= 9) {
+        // Blooming flower cluster on shoulder
+        extras += `<circle cx="88" cy="70" r="4.5" fill="#E5B4AA"/><circle cx="94" cy="72" r="3.5" fill="#D28E81"/>
+                   <circle cx="91" cy="66" r="3.5" fill="#F3E4E1"/>`;
+      }
+      if (tIdx === 11) {
+        // Ultimate canopy crown star
+        extras += `<polygon points="60,10 62.2,16 68,16 63.2,19.5 65,25 60,21.5 55,25 56.8,19.5 52,16 57.8,16" fill="${c.trim}"/>`;
+      }
+
+      return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        ${backdrop}
+        ${cloak}
+        <rect x="52" y="68" width="16" height="12" rx="6" fill="#E8C9B0"/>
+        <circle cx="60" cy="54" r="21" fill="#F0D4BC"/>
+        ${hairStyles[hairIdx] || hairStyles[0]}
+        <circle cx="51" cy="56" r="2.2" fill="#2D2B27"/>
+        <circle cx="69" cy="56" r="2.2" fill="#2D2B27"/>
+        <circle cx="44" cy="61" r="3" fill="#E2A499" opacity="0.45"/>
+        <circle cx="76" cy="61" r="3" fill="#E2A499" opacity="0.45"/>
+        <path d="M55 63 Q60 67 65 63" fill="none" stroke="#6E4C3E" stroke-width="1.6" stroke-linecap="round"/>
+        ${extras}
+      </svg>`;
+    }
+
+    /* ============================================================
+       SVG TREES FOR FOREST TIMER & GROVE
+       ============================================================ */
+    function renderTreeSVG(species, progress, sapling) {
+      // progress 0..1
+      const p = sapling ? 0.35 : Math.max(0.05, Math.min(1, progress));
+      const trunkH = 12 + p * 34;
+      const trunkY = 86 - trunkH;
+      const canopyR = 6 + p * 26;
+
+      if (p < 0.16) {
+        return `<svg viewBox="0 0 100 100">
+          <ellipse cx="50" cy="86" rx="26" ry="6" fill="rgba(82,121,111,0.18)"/>
+          <ellipse cx="50" cy="82" rx="5" ry="3.5" fill="#8C6D4F"/>
+          <path d="M50 80 Q50 72 56 69" fill="none" stroke="#52796F" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      const palettes = {
+        oak:     ["#52796F", "#6B9483", "#84A98C"],
+        birch:   ["#8DA894", "#A9C0AE", "#C5D6C7"],
+        pine:    ["#3A5F56", "#4D786C", "#659184"],
+        blossom: ["#B56556", "#D28E81", "#E5B4AA"],
+        willow:  ["#B68940", "#CAA15B", "#DEC07D"],
+        maple:   ["#C6833A", "#D99F57", "#EAB979"],
+        elder:   ["#3E6B5C", "#5B8E7A", "#C69249"]
+      };
+      const pal = palettes[species] || palettes.oak;
+
+      if (species === "pine") {
+        const layers = p > 0.65 ? 3 : p > 0.35 ? 2 : 1;
+        let tris = "";
+        for (let i = 0; i < layers; i++) {
+          const w = 14 + (layers - i) * (8 + p * 10);
+          const yBot = 80 - i * (14 * p + 6);
+          const yTop = yBot - (18 + p * 16);
+          tris += `<polygon points="50,${yTop} ${50 - w},${yBot} ${50 + w},${yBot}" fill="${pal[i % 3]}"/>`;
+        }
+        return `<svg viewBox="0 0 100 100">
+          <ellipse cx="50" cy="86" rx="26" ry="6" fill="rgba(45,43,39,0.12)"/>
+          <rect x="46" y="72" width="8" height="15" rx="2" fill="#705842"/>
+          ${tris}
+        </svg>`;
+      }
+
+      if (species === "bamboo") {
+        const stalks = p > 0.6 ? [-10, 0, 10] : p > 0.3 ? [-6, 6] : [0];
+        return `<svg viewBox="0 0 100 100">
+          <ellipse cx="50" cy="86" rx="26" ry="6" fill="rgba(45,43,39,0.12)"/>
+          ${stalks.map((dx, i) => `
+            <rect x="${48 + dx}" y="${86 - trunkH - (i === 1 ? 8 : 0)}" width="4.5" height="${trunkH + (i === 1 ? 8 : 0)}" rx="2" fill="${pal[0]}"/>
+            <ellipse cx="${44 + dx}" cy="${82 - trunkH}" rx="${4 + p * 6}" ry="${2 + p * 2}" transform="rotate(-25 ${44 + dx} ${82 - trunkH})" fill="${pal[2]}"/>
+            <ellipse cx="${56 + dx}" cy="${86 - trunkH}" rx="${4 + p * 6}" ry="${2 + p * 2}" transform="rotate(20 ${56 + dx} ${86 - trunkH})" fill="${pal[1]}"/>
+          `).join("")}
+        </svg>`;
+      }
+
+      if (species === "willow") {
+        return `<svg viewBox="0 0 100 100">
+          <ellipse cx="50" cy="86" rx="28" ry="6" fill="rgba(45,43,39,0.12)"/>
+          <rect x="46" y="${trunkY}" width="8" height="${trunkH}" rx="3" fill="#735A43"/>
+          <circle cx="50" cy="${trunkY - 2}" r="${canopyR * 0.9}" fill="${pal[0]}"/>
+          <path d="M${50 - canopyR * 0.7} ${trunkY} Q${50 - canopyR * 0.9} ${trunkY + 20 * p} ${50 - canopyR * 0.6} ${trunkY + 26 * p}" fill="none" stroke="${pal[2]}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M${50 + canopyR * 0.7} ${trunkY} Q${50 + canopyR * 0.9} ${trunkY + 20 * p} ${50 + canopyR * 0.6} ${trunkY + 26 * p}" fill="none" stroke="${pal[2]}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M50 ${trunkY - 4} Q50 ${trunkY + 18 * p} 50 ${trunkY + 28 * p}" fill="none" stroke="${pal[1]}" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      // Oak & Palash/Blossom
+      return `<svg viewBox="0 0 100 100">
+        <ellipse cx="50" cy="86" rx="28" ry="6" fill="rgba(45,43,39,0.12)"/>
+        <rect x="46" y="${trunkY}" width="8" height="${trunkH}" rx="3" fill="#735A43"/>
+        <circle cx="${50 - canopyR * 0.42}" cy="${trunkY + 2}" r="${canopyR * 0.68}" fill="${pal[0]}"/>
+        <circle cx="${50 + canopyR * 0.42}" cy="${trunkY + 2}" r="${canopyR * 0.68}" fill="${pal[0]}"/>
+        <circle cx="50" cy="${trunkY - canopyR * 0.25}" r="${canopyR * 0.85}" fill="${pal[1]}"/>
+        <circle cx="${50 + canopyR * 0.2}" cy="${trunkY - canopyR * 0.42}" r="${canopyR * 0.42}" fill="${pal[2]}" opacity="0.85"/>
+      </svg>`;
+    }
+
+    /* ============================================================
+       HEADER, GREETINGS & TOASTS
+       ============================================================ */
+    const NORMAL_LINES = [
+      "Pick any task order you want — steady progress beats rigid clocks.",
+      "One checkbox at a time. You've got plenty of runway."
+    ];
+
+    function updateHeader(metricsOpt) {
+      const m = metricsOpt || computeMetrics();
+      const hour = new Date().getHours();
+      let greet = "Good morning";
+      if (hour >= 20 || hour < 5) greet = "Wind-down time";
+      else if (hour >= 17) greet = "Good evening";
+      else if (hour >= 12) greet = "Good afternoon";
+
+      document.getElementById("greetingText").textContent = `${greet}, ${state.displayName || "Scholar"}`;
+      document.getElementById("headerAvatar").innerHTML = renderAvatarSVG(m.lvInfo.lv, state.cloak, state.hair);
+      document.getElementById("headerLevelChip").textContent = m.lvInfo.isMax ? `Lv 50 (MAX)` : `Lv ${m.lvInfo.lv} / 50`;
+      const evoPill = document.getElementById("headerEvoPill");
+      if (evoPill) {
+        if (m.lvInfo.nextEvoLv) {
+          evoPill.style.display = "inline-block";
+          evoPill.textContent = `Evo in ${m.lvInfo.nextEvoLv - m.lvInfo.lv} lv`;
+        } else {
+          evoPill.style.display = "none";
+        }
+      }
+      document.getElementById("headerXpFill").style.width = `${m.lvInfo.pct}%`;
+      document.getElementById("headerXpText").textContent = m.lvInfo.isMax
+        ? `${m.totalXp} XP · ${m.lvInfo.title}`
+        : `${m.lvInfo.nextXpLeft} XP to Lv ${m.lvInfo.lv + 1}`;
+      const dayNum = Math.min(51, Math.max(1, diffDays(START_ISO, TODAY_ISO) + 1));
+      const daysToBoards = Math.max(0, diffDays(TODAY_ISO, BOARDS_ISO));
+      document.getElementById("dateMeta").textContent = `${prettyDate(TODAY_ISO)} · Day ${dayNum}/51 · ${daysToBoards}d to Feb 17`;
+      updateMiniTimerPill();
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      requestAnimationFrame(() => el.classList.add("show"));
+      setTimeout(() => {
+        el.classList.remove("show");
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    /* ============================================================
+       AMBIENT SOUND (PURE WEB AUDIO API, OFF BY DEFAULT)
+       ============================================================ */
+    function stopAmbientSound() {
+      if (audioNode) { try { audioNode.stop(); } catch (e) {} audioNode = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+      audioGain = null;
+    }
+
+    function startAmbientSound(type) {
+      stopAmbientSound();
+      if (type === "off") return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        const bufSize = audioCtx.sampleRate * 2;
+        const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          if (type === "brown") {
+            data[i] = (lastOut + 0.02 * white) / 1.02;
+            lastOut = data[i];
+            data[i] *= 3.2;
+          } else {
+            data[i] = white * 0.4;
+          }
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = type === "brown" ? 320 : 1400;
+
+        audioGain = audioCtx.createGain();
+        audioGain.gain.value = state.soundVol * 0.35;
+
+        src.connect(filter);
+        filter.connect(audioGain);
+        audioGain.connect(audioCtx.destination);
+        src.start();
+        audioNode = src;
+      } catch (e) {
+        // Silently ignore if blocked
+      }
+    }
+
+    /* ============================================================
+       FOCUS FOREST TIMER (WALL-CLOCK DELTA ACCURATE)
+       ============================================================ */
+    function getElapsedMs() {
+      const tm = state.timer;
+      if (!tm.running) return tm.accumulatedMs;
+      return tm.accumulatedMs + (Date.now() - tm.startedAt);
+    }
+
+    function fmtClock(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function updateMiniTimerPill() {
+      const pill = document.getElementById("miniTimerPill");
+      const tm = state.timer;
+      const active = (tm.running || tm.paused) && activeTab !== "forest";
+      pill.classList.toggle("visible", active);
+      pill.classList.toggle("paused", tm.paused);
+      if (!active) return;
+
+      const elapsed = getElapsedMs();
+      const displayMs = tm.mode === "timer" ? Math.max(0, tm.targetMs - elapsed) : elapsed;
+      document.getElementById("miniTimerText").textContent = `${fmtClock(displayMs)} · ${tm.subject}`;
+      document.getElementById("miniTimerToggle").textContent = tm.running ? "Pause" : "Resume";
+    }
+
+    function completeTimerSession(elapsedMs, isEarlySapling) {
+      const tm = state.timer;
+      const mins = Math.max(5, Math.floor(elapsedMs / 60000));
+      const bonus = (!isEarlySapling && tm.mode === "timer" && tm.presetMin >= 25) ? 10 : 0;
+      const xp = mins * 2 + bonus;
+      state.trees.push({
+        id: "tr_" + Date.now(),
+        species: tm.species,
+        durationMin: mins,
+        subject: tm.subject,
+        date: TODAY_ISO,
+        sapling: Boolean(isEarlySapling),
+        xp
+      });
+      tm.running = false; tm.paused = false; tm.startedAt = null; tm.accumulatedMs = 0;
+      stopAmbientSound();
+      saveState();
+      syncUnlocksAndLevel(false);
+      showToast(isEarlySapling ? `Young sapling planted · +${xp} XP` : `Tree grown! · +${xp} XP`);
+      render(true);
+    }
+
+    function tickTimer() {
+      const tm = state.timer;
+      if (!tm.running) { updateMiniTimerPill(); return; }
+      const elapsed = getElapsedMs();
+      if (tm.mode === "timer" && elapsed >= tm.targetMs) {
+        completeTimerSession(tm.targetMs, false);
+        return;
+      }
+      if (tm.mode === "stopwatch" && elapsed >= 180 * 60 * 1000) {
+        completeTimerSession(elapsed, false);
+        return;
+      }
+      updateMiniTimerPill();
+      if (activeTab === "forest") {
+        const displayMs = tm.mode === "timer" ? Math.max(0, tm.targetMs - elapsed) : elapsed;
+        const readout = document.getElementById("forestReadout");
+        if (readout) readout.textContent = fmtClock(displayMs);
+        const stage = document.getElementById("forestTreeStage");
+        const prog = tm.mode === "timer" ? elapsed / tm.targetMs : Math.min(1, elapsed / (45 * 60000));
+        if (stage) stage.innerHTML = renderTreeSVG(tm.species, prog, false);
+      }
+    }
+
+    /* ============================================================
+       SHARED TASK ROW RENDERER
+       ============================================================ */
+    function renderTaskRow(key, task, isSchoolDim) {
+      const done = Boolean(state.checked[key]);
+      const open = openInfoIds.has(key);
+      const meta = SUBJECT_META[task.subject] || SUBJECT_META.Review;
+      const xpVal = key.startsWith("w:") ? 60 : key.startsWith("p:") ? 100 : meta.xp;
+
+      return `
+        <div class="task-item ${done ? "done" : ""} ${isSchoolDim ? "soft-dim" : ""}">
+          <div class="task-row">
+            <button type="button" class="task-main" data-action="toggle-check" data-key="${esc(key)}" data-xp="${xpVal}" data-subj="${esc(meta.label)}">
+              <span class="checkbox-ui"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+              <span class="task-content">
+                <span class="task-meta">
+                  <span class="tag ${meta.cls}">${esc(meta.tier)} · ${esc(meta.label)}</span>
+                  <span class="xp-pill">+${xpVal} XP</span>
+                  ${isSchoolDim ? `<span class="opt-note">Optional on school day</span>` : ""}
+                </span>
+                <span class="task-label">${esc(task.label)}</span>
+              </span>
+            </button>
+            <button type="button" class="info-btn" data-action="toggle-info" data-key="${esc(key)}" aria-expanded="${open}" aria-label="Info">i</button>
+          </div>
+          <div class="info-box ${open ? "open" : ""}" id="info-${esc(key)}">
+            <span class="method-badge">${esc(task.method)}</span>
+            <p>${esc(task.details)}</p>
+            ${task.tip ? `<p class="info-tip">${esc(task.tip)}</p>` : ""}
+            <p class="info-tip" style="border-top:none;padding-top:2px;">XP earned when checked: +${xpVal} XP</p>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       TAB 1: DAILY VIEW
+       ============================================================ */
+    function renderDailyView() {
+      const selIdx = Math.max(0, DAILY_DATA.findIndex(d => d.date === selectedDayISO));
+
+      const stripChips = DAILY_DATA.map(d => {
+        const done = d.tasks.filter((_, i) => state.checked[dKey(d.date, i)]).length;
+        const tot = d.tasks.length;
+        const pct = tot ? Math.round((done / tot) * 100) : 0;
+        const dt = parseISO(d.date);
+        const cls = [
+          "day-chip",
+          done === tot ? "complete" : done > 0 ? "partial" : "",
+          d.date === TODAY_ISO ? "is-today" : "",
+          d.date === selectedDayISO ? "selected" : ""
+        ].filter(Boolean).join(" ");
+        return `<button type="button" class="${cls}" data-action="select-day" data-date="${d.date}">
+          <span class="chip-sub">${DAY_NAMES[dt.getDay()]}</span>
+          <span class="chip-num">${dt.getDate()}</span>
+          <span class="chip-ratio">${done}/${tot}</span>
+          <span class="mini-bar"><span class="mini-bar-fill" style="width:${pct}%"></span></span>
+        </button>`;
+      }).join("");
+
+      const months = ["Dec", "Jan", "Feb"];
+      const gridHTML = months.map((mName, mIdx) => {
+        const mNum = mIdx === 0 ? 11 : mIdx - 1;
+        const days = DAILY_DATA.filter(d => parseISO(d.date).getMonth() === mNum);
+        return `<div class="month-heading">${mName} ${mNum === 11 ? "2026" : "2027"}</div>
+          <div class="all-days-grid">
+            ${days.map(d => {
+              const done = d.tasks.filter((_, i) => state.checked[dKey(d.date, i)]).length;
+              const tot = d.tasks.length;
+              const dt = parseISO(d.date);
+              const cls = ["day-chip", done === tot ? "complete" : done > 0 ? "partial" : "", d.date === TODAY_ISO ? "is-today" : "", d.date === selectedDayISO ? "selected" : ""].filter(Boolean).join(" ");
+              return `<button type="button" class="${cls}" data-action="select-day" data-date="${d.date}">
+                <span class="chip-sub">P${d.phase}</span>
+                <span class="chip-num">${dt.getDate()}</span>
+                <span class="chip-ratio">${done}/${tot}</span>
+              </button>`;
+            }).join("")}
+          </div>`;
+      }).join("");
+
+      const cards = [];
+      for (let off = 0; off < 3; off++) {
+        const idx = selIdx + off;
+        if (idx >= DAILY_DATA.length) {
+          if (idx === DAILY_DATA.length) {
+            cards.push(`<div class="boards-marker"><h3>Wed, Feb 17 · Boards Begin</h3><p>You made it through all 51 days. Breathe, trust your prep, and take one question at a time.</p></div>`);
+          }
+          break;
+        }
+        const d = DAILY_DATA[idx];
+        const mode = getDayMode(d.date);
+        const visibleTasks = mode === "busy" ? d.tasks.map((task, i) => ({ task, i })).filter(x => x.task.core) : d.tasks.map((task, i) => ({ task, i }));
+        const done = visibleTasks.filter(x => state.checked[dKey(d.date, x.i)]).length;
+        const tot = visibleTasks.length;
+        const pct = tot ? Math.round((done / tot) * 100) : 0;
+
+        let rel = off === 0 ? (d.date === TODAY_ISO ? "Today" : "Selected Day") : off === 1 ? (d.date === addDays(TODAY_ISO, 1) ? "Tomorrow" : "Next Day") : "Day After";
+        const rows = visibleTasks.map(x => renderTaskRow(dKey(d.date, x.i), x.task, mode === "school" && !x.task.core)).join("");
+
+        // Optional Side-Quest
+        const pool = isWeekend(d.date) ? WEEKEND_ACTIVITIES : SHORT_ACTIVITIES;
+        const sqIdx = (state.activityShuffle[d.date] !== undefined ? state.activityShuffle[d.date] : parseISO(d.date).getDate()) % pool.length;
+        const sq = pool[sqIdx];
+        const sqXp = isWeekend(d.date) ? 30 : 15;
+        const sqDone = Boolean(state.activityDone[d.date]);
+        const showBusySq = state.busyShowSq[d.date];
+
+        const sqHTML = (mode === "busy" && !showBusySq)
+          ? `<div class="sidequest-zone"><div class="busy-sq-note"><span>Busy day — side-quest tucked away so essentials stay light.</span><button type="button" class="link-btn" data-action="show-busy-sq" data-date="${d.date}">Show one anyway</button></div></div>`
+          : `<div class="sidequest-zone">
+              <div class="sidequest-head">
+                <span class="sq-badge">Optional ${isWeekend(d.date) ? "Weekend" : "Reset"} Side-Quest · Not in daily %</span>
+                <button type="button" class="sq-shuffle" data-action="shuffle-sq" data-date="${d.date}">↻ Shuffle</button>
+              </div>
+              <div class="sq-card ${sqDone ? "done" : ""}">
+                <button type="button" class="sq-main" data-action="toggle-sq" data-date="${d.date}" data-xp="${sqXp}">
+                  <span class="checkbox-ui" style="border-color:var(--amber);${sqDone ? 'background:var(--amber);' : ''}"><svg viewBox="0 0 24 24" style="${sqDone ? 'opacity:1' : ''}"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                  <span>
+                    <span class="sq-title">${esc(sq.title)} <span class="xp-pill">+${sqXp} XP</span></span>
+                    <span class="sq-sub">${esc(sq.desc)}</span>
+                  </span>
+                </button>
+              </div>
+            </div>`;
+
+        cards.push(`<section class="card">
+          <div class="card-head">
+            <div class="card-head-row">
+              <div>
+                <div class="card-title-line">
+                  <h2 class="card-title">${esc(rel)} · ${esc(prettyDate(d.date))}</h2>
+                  <span class="phase-badge">P${d.phase} · ${d.week}</span>
+                </div>
+              </div>
+              <div class="mode-toggle" role="group" aria-label="Day mode">
+                <button type="button" class="mode-btn ${mode === "home" ? "active" : ""}" data-action="set-mode" data-date="${d.date}" data-mode="home">Home</button>
+                <button type="button" class="mode-btn ${mode === "school" ? "active" : ""}" data-action="set-mode" data-date="${d.date}" data-mode="school">School</button>
+                <button type="button" class="mode-btn ${mode === "busy" ? "active" : ""}" data-action="set-mode" data-date="${d.date}" data-mode="busy">Busy</button>
+              </div>
+            </div>
+            <div class="progress-row">
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <span class="progress-text">${done} / ${tot} · ${pct}%</span>
+            </div>
+            ${mode === "school" ? `<div class="mode-banner">School day — core tasks highlighted; optional rows gently dimmed.</div>` : mode === "busy" ? `<div class="mode-banner">Busy day — showing core anchors only so momentum stays light.</div>` : ""}
+          </div>
+          <div class="task-list">${rows}</div>
+          ${sqHTML}
+        </section>`);
+      }
+
+      const todayXp = computeDailyXp(TODAY_ISO);
+      const todayGoal = 230;
+      const todayPct = Math.min(100, Math.round((todayXp / todayGoal) * 100));
+
+      return `
+        <div class="daily-xp-meter">
+          <div class="daily-xp-head">
+            <span><strong>Today's XP:</strong> ${todayXp} / ~${todayGoal} XP</span>
+            <span style="color:var(--muted);">~1 level/day pace · zero streak penalties</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${todayPct}%"></div></div>
+        </div>
+        <section class="panel">
+          <div class="tracker-head">
+            <span class="tracker-label">51-Day Tracker (Dec 28 – Feb 16)</span>
+            <div style="display:flex;gap:6px;">
+              ${selectedDayISO !== TODAY_ISO ? `<button type="button" class="chip-action accent" data-action="select-day" data-date="${TODAY_ISO}">Jump to Today</button>` : ""}
+              <button type="button" class="chip-action" data-action="toggle-grid">${showAllDaysGrid ? "Hide Grid" : "All 51 Days"}</button>
+            </div>
+          </div>
+          <div class="strip-scroll" id="dayStrip">${stripChips}</div>
+          <div class="all-days-wrap ${showAllDaysGrid ? "open" : ""}">${gridHTML}</div>
+        </section>
+        <div class="stack">${cards.join("")}</div>
+      `;
+    }
+
+    /* ============================================================
+       TAB 2: WEEKLY VIEW
+       ============================================================ */
+    function renderWeeklyView() {
+      const curIdx = Math.max(0, WEEKLY_DATA.findIndex(w => TODAY_ISO >= w.start && TODAY_ISO <= w.end));
+      const chips = WEEKLY_DATA.map((w, i) => {
+        const done = w.tasks.filter((_, ti) => state.checked[wKey(w.id, ti)]).length;
+        const tot = w.tasks.length;
+        const pct = Math.round((done / tot) * 100);
+        const cls = ["week-chip", done === tot ? "complete" : done > 0 ? "partial" : "", i === curIdx ? "is-current" : "", i === selectedWeekIdx ? "selected" : ""].filter(Boolean).join(" ");
+        return `<button type="button" class="${cls}" data-action="select-week" data-widx="${i}">
+          <span class="chip-sub">${w.label}</span>
+          <span class="chip-num" style="font-size:0.75rem;">${w.range}</span>
+          <span class="chip-ratio">${done}/${tot}</span>
+          <span class="mini-bar"><span class="mini-bar-fill" style="width:${pct}%"></span></span>
+        </button>`;
+      }).join("");
+
+      const cards = [];
+      for (let off = 0; off < 3; off++) {
+        const idx = selectedWeekIdx + off;
+        if (idx >= WEEKLY_DATA.length) break;
+        const w = WEEKLY_DATA[idx];
+        const done = w.tasks.filter((_, ti) => state.checked[wKey(w.id, ti)]).length;
+        const tot = w.tasks.length;
+        const pct = Math.round((done / tot) * 100);
+        const prefix = off === 0 ? (idx === curIdx ? "This Week" : "Selected Week") : off === 1 ? "Next Week" : "Week After";
+        cards.push(`<section class="card">
+          <div class="card-head">
+            <div class="card-title-line">
+              <h2 class="card-title">${prefix} · ${w.label}</h2>
+              <span class="phase-badge">${w.range}</span>
+            </div>
+            <div class="progress-row">
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <span class="progress-text">${done} / ${tot} · ${pct}%</span>
+            </div>
+          </div>
+          <div class="task-list">${w.tasks.map((task, ti) => renderTaskRow(wKey(w.id, ti), task, false)).join("")}</div>
+        </section>`);
+      }
+
+      return `<section class="panel">
+        <div class="tracker-head">
+          <span class="tracker-label">8-Week Tracker</span>
+          ${selectedWeekIdx !== curIdx ? `<button type="button" class="chip-action accent" data-action="select-week" data-widx="${curIdx}">This Week</button>` : ""}
+        </div>
+        <div class="strip-scroll" id="weekStrip">${chips}</div>
+      </section>
+      <div class="stack">${cards.join("")}</div>`;
+    }
+
+    /* ============================================================
+       TAB 3: PHASES VIEW
+       ============================================================ */
+    function renderPhasesView() {
+      const p = PHASES_DATA.find(x => x.id === activePhaseId) || PHASES_DATA[0];
+      let done = 0, tot = 0;
+      p.groups.forEach((g, gi) => g.tasks.forEach((_, ti) => { tot++; if (state.checked[pKey(p.id, gi, ti)]) done++; }));
+      const pct = tot ? Math.round((done / tot) * 100) : 0;
+
+      return `<div class="phase-menu">
+        ${PHASES_DATA.map(x => `<button type="button" class="phase-menu-btn ${x.id === activePhaseId ? "active" : ""}" data-action="select-phase" data-pid="${x.id}">
+          <span class="phase-menu-title">${x.name}</span>
+          <span class="phase-menu-dates">${x.dates}</span>
+        </button>`).join("")}
+      </div>
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title-line">
+            <h2 class="card-title">${p.name}: ${p.subtitle}</h2>
+            <span class="phase-badge">${p.dates}</span>
+          </div>
+          <p class="card-subtitle">${esc(p.goal)}</p>
+          <div class="progress-row">
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <span class="progress-text">${done} / ${tot} · ${pct}%</span>
+          </div>
+        </div>
+        ${p.groups.map((g, gi) => `<div class="group-label">${esc(g.title)}</div><div class="task-list">${g.tasks.map((task, ti) => renderTaskRow(pKey(p.id, gi, ti), task, false)).join("")}</div>`).join("")}
+      </section>`;
+    }
+
+    /* ============================================================
+       TAB 4: FOREST TAB (TIMER + LIVING GROVE)
+       ============================================================ */
+    function renderForestView() {
+      const tm = state.timer;
+      const m = computeMetrics();
+      const lv = m.lvInfo.lv;
+      const elapsed = getElapsedMs();
+      const displayMs = tm.mode === "timer" ? Math.max(0, tm.targetMs - elapsed) : elapsed;
+      const prog = tm.mode === "timer" ? Math.min(1, elapsed / tm.targetMs) : Math.min(1, elapsed / (45 * 60000));
+
+      const subjects = ["General", "Sanskrit", "IT-402", "Maths", "Science", "SST", "English"];
+      const filteredTrees = groveFilter === "All" ? state.trees : state.trees.filter(tr => tr.subject === groveFilter);
+      const favSubj = state.trees.length ? Object.entries(state.trees.reduce((acc, tr) => { acc[tr.subject] = (acc[tr.subject] || 0) + 1; return acc; }, {})).sort((a, b) => b[1] - a[1])[0][0] : "—";
+      const totalHrs = (m.focusMin / 60).toFixed(1);
+      const selTree = state.trees.find(tr => tr.id === selectedTreeId);
+
+      return `
+        <section class="forest-timer-card">
+          <div class="seg-row">
+            <button type="button" class="seg-btn ${tm.mode === "timer" ? "active" : ""}" data-action="tm-mode" data-val="timer">Timer</button>
+            <button type="button" class="seg-btn ${tm.mode === "stopwatch" ? "active" : ""}" data-action="tm-mode" data-val="stopwatch">Stopwatch (Flow)</button>
+          </div>
+
+          <div class="tree-stage-ring" id="forestTreeStage">${renderTreeSVG(tm.species, tm.running || tm.paused ? prog : 0.72, false)}</div>
+          <div class="timer-readout" id="forestReadout">${fmtClock(displayMs)}</div>
+          <div class="timer-status-text">${tm.running ? "Growing steadily…" : tm.paused ? "Paused — resume whenever ready" : tm.mode === "timer" ? `${tm.presetMin} min focus session` : "Open-ended focus (logs up to 180 min)"}</div>
+
+          ${tm.mode === "timer" && !tm.running && !tm.paused ? `
+            <div class="pill-row">
+              ${[15, 25, 40, 50].map(min => `<button type="button" class="opt-pill ${tm.presetMin === min ? "active" : ""}" data-action="tm-preset" data-val="${min}">${min}m</button>`).join("")}
+            </div>
+            <div class="timer-slider-wrap">
+              <span>5m</span>
+              <input type="range" min="5" max="120" step="5" value="${tm.presetMin}" id="presetSlider" />
+              <span>120m</span>
+            </div>
+          ` : ""}
+
+          <div class="pill-row">
+            ${TREE_SPECIES.map(sp => {
+              const locked = lv < sp.minLv;
+              return `<button type="button" class="opt-pill ${tm.species === sp.id ? "active" : ""} ${locked ? "locked" : ""}" data-action="tm-species" data-val="${sp.id}" ${locked ? "disabled" : ""}>${sp.name}${locked ? ` (Lv ${sp.minLv})` : ""}</button>`;
+            }).join("")}
+          </div>
+
+          <div class="pill-row">
+            ${subjects.map(s => `<button type="button" class="opt-pill ${tm.subject === s ? "active" : ""}" data-action="tm-subj" data-val="${s}">${s}</button>`).join("")}
+          </div>
+
+          <div class="timer-controls">
+            ${!tm.running && !tm.paused ? `<button type="button" class="btn-primary" data-action="tm-start">Start Growing</button>` : ""}
+            ${tm.running ? `<button type="button" class="btn-secondary" data-action="tm-pause">Pause</button>` : ""}
+            ${tm.paused ? `<button type="button" class="btn-primary" data-action="tm-resume">Resume</button>` : ""}
+            ${(tm.running || tm.paused) ? `<button type="button" class="btn-secondary" data-action="tm-stop">Stop</button>` : ""}
+          </div>
+
+          <div class="sound-bar">
+            <span>Ambient:</span>
+            ${["off", "rain", "brown"].map(st => `<button type="button" class="opt-pill ${state.soundType === st ? "active" : ""}" data-action="sound-type" data-val="${st}" style="padding:3px 9px;font-size:0.73rem;">${st === "off" ? "Off" : st === "rain" ? "Soft Rain" : "Brown Noise"}</button>`).join("")}
+            <input type="range" min="0.05" max="0.8" step="0.05" value="${state.soundVol}" id="soundVolSlider" style="width:76px;accent-color:var(--accent);" />
+          </div>
+        </section>
+
+        <div class="grove-stats">
+          <div class="stat-box"><span class="stat-val">${state.trees.length}</span><span class="stat-lbl">Trees Planted</span></div>
+          <div class="stat-box"><span class="stat-val">${totalHrs}h</span><span class="stat-lbl">Focus Time</span></div>
+          <div class="stat-box"><span class="stat-val">${m.forestXp}</span><span class="stat-lbl">Forest XP</span></div>
+          <div class="stat-box"><span class="stat-val" style="font-size:0.9rem;">${esc(favSubj)}</span><span class="stat-lbl">Top Subject</span></div>
+        </div>
+
+        <div class="pill-row" style="justify-content:flex-start;">
+          ${["All", "Sanskrit", "IT-402", "Maths", "Science", "SST", "English", "General"].map(f => `<button type="button" class="opt-pill ${groveFilter === f ? "active" : ""}" data-action="grove-filter" data-val="${f}">${f}</button>`).join("")}
+        </div>
+
+        <div class="grove-meadow">
+          ${filteredTrees.length ? `<div class="grove-grid">
+            ${filteredTrees.map(tr => `<button type="button" class="grove-tree-btn" data-action="select-tree" data-tid="${tr.id}">
+              ${renderTreeSVG(tr.species, tr.sapling ? 0.35 : 0.96, tr.sapling)}
+              <span class="grove-tree-cap">${tr.durationMin}m</span>
+            </button>`).join("")}
+          </div>` : `<div class="grove-empty">Your meadow clearing is quiet and ready. Finish a 5+ min session to plant your first tree.</div>`}
+        </div>
+
+        ${selTree ? `<div class="tree-popover">
+          <span><strong>${esc(selTree.species.toUpperCase())}</strong> · ${selTree.sapling ? "Young Sapling" : "Full Canopy"} · ${selTree.durationMin} min · ${esc(selTree.subject)} · ${prettyDate(selTree.date)} · <strong>+${selTree.xp} XP</strong></span>
+          <button type="button" class="link-btn" data-action="select-tree" data-tid="">Close</button>
+        </div>` : ""}
+      `;
+    }
+
+    /* ============================================================
+       TAB 5: BADGES TAB
+       ============================================================ */
+    function renderBadgesView() {
+      const m = computeMetrics();
+      const totalBar = Math.max(1, m.totalXp);
+      const cats = [...new Set(m.badges.map(b => b.cat))];
+
+      return `
+        <section class="panel">
+          <div class="tracker-head">
+            <span class="tracker-label">50-Level Avatar Evolution Roadmap</span>
+            <span style="font-size:0.78rem;font-weight:650;">Lv ${m.lvInfo.lv} / 50 · ${m.totalXp} XP</span>
+          </div>
+          <div class="roadmap-strip">
+            ${EVO_LEVELS.map(elv => {
+              const reqXp = getCumulativeXpForLevel(elv);
+              const unlocked = m.lvInfo.lv >= elv;
+              return `<div class="roadmap-node ${unlocked ? "unlocked" : "locked"}">
+                ${renderAvatarSVG(elv, state.cloak, state.hair)}
+                <span class="rn-lv">Lv ${elv}</span>
+                <span class="rn-xp">${reqXp.toLocaleString()} XP</span>
+              </div>`;
+            }).join("")}
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="tracker-head">
+            <span class="tracker-label">XP Breakdown · Main Tasks Always Lead</span>
+            <span style="font-size:0.84rem;font-weight:700;">Lv ${m.lvInfo.lv} · ${esc(m.lvInfo.title)} (${m.totalXp} XP)</span>
+          </div>
+          <div class="xp-breakdown-row">
+            <div class="xp-bd-head"><span>Daily Main Tasks</span><span><strong>${m.mainXp} XP</strong></span></div>
+            <div class="xp-bd-bar"><div class="xp-bd-fill" style="width:${Math.round((m.mainXp / totalBar) * 100)}%"></div></div>
+          </div>
+          <div class="xp-breakdown-row">
+            <div class="xp-bd-head"><span>Weekly & Phase Milestones</span><span><strong>${m.weeklyPhaseXp} XP</strong></span></div>
+            <div class="xp-bd-bar"><div class="xp-bd-fill" style="width:${Math.round((m.weeklyPhaseXp / totalBar) * 100)}%;opacity:0.75;"></div></div>
+          </div>
+          <div class="xp-breakdown-row">
+            <div class="xp-bd-head"><span>Focus Forest</span><span><strong>${m.forestXp} XP</strong></span></div>
+            <div class="xp-bd-bar"><div class="xp-bd-fill forest" style="width:${Math.round((m.forestXp / totalBar) * 100)}%"></div></div>
+          </div>
+          <div class="xp-breakdown-row">
+            <div class="xp-bd-head"><span>Optional Side-Quests</span><span><strong>${m.optXp} XP</strong></span></div>
+            <div class="xp-bd-bar"><div class="xp-bd-fill opt" style="width:${Math.round((m.optXp / totalBar) * 100)}%"></div></div>
+          </div>
+          <div class="xp-breakdown-row">
+            <div class="xp-bd-head"><span>Achievements Bonus</span><span><strong>${m.badgeXp} XP</strong></span></div>
+            <div class="xp-bd-bar"><div class="xp-bd-fill badge" style="width:${Math.round((m.badgeXp / totalBar) * 100)}%"></div></div>
+          </div>
+        </section>
+
+        ${cats.map(cat => `
+          <div class="badge-cat-title">${esc(cat)}</div>
+          <div class="badge-grid">
+            ${m.badges.filter(b => b.cat === cat).map(b => {
+              const unlocked = Boolean(state.badgesUnlocked[b.id]);
+              const pct = Math.min(100, Math.round((Math.min(b.cur, b.max) / b.max) * 100));
+              return `<div class="badge-card ${unlocked ? "unlocked" : ""}">
+                <div class="badge-emblem">${b.icon}</div>
+                <div class="badge-info">
+                  <div class="badge-title">${esc(b.title)} <span class="xp-pill">+${b.xp} XP</span></div>
+                  <div class="badge-desc">${esc(b.desc)}</div>
+                  <div class="badge-prog-row">
+                    <span class="badge-prog-track"><span class="badge-prog-fill" style="width:${pct}%"></span></span>
+                    <span>${unlocked ? prettyDate(state.badgesUnlocked[b.id]) : `${Math.min(b.cur, b.max)}/${b.max}`}</span>
+                  </div>
+                </div>
+              </div>`;
+            }).join("")}
+          </div>
+        `).join("")}
+      `;
+    }
+
+    /* ============================================================
+       MODALS: AVATAR, SETTINGS/BACKUP, EARLY STOP, LEVEL UP
+       ============================================================ */
+    function openAvatarModal() {
+      const m = computeMetrics();
+      const body = document.getElementById("avatarModalBody");
+      const nxtText = m.lvInfo.nextEvoLv
+        ? `Next avatar upgrade at Lv ${m.lvInfo.nextEvoLv} (${m.lvInfo.nextEvoLv - m.lvInfo.lv} lvls away · ${m.lvInfo.nextEvoXpLeft.toLocaleString()} XP left)`
+        : `Maximum evolution unlocked · Canopy Sage`;
+      body.innerHTML = `
+        <div class="modal-head"><h3>Your Scholar & Progress</h3><button type="button" class="btn-secondary" style="padding:5px 12px;" data-close="avatarModal">Close</button></div>
+        <div class="avatar-large">${renderAvatarSVG(m.lvInfo.lv, state.cloak, state.hair)}</div>
+        <div style="text-align:center;margin-bottom:10px;">
+          <div style="font-size:1.08rem;font-weight:700;">Level ${m.lvInfo.lv} of 50 · ${esc(m.lvInfo.title)}</div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">${m.lvInfo.isMax ? `${m.totalXp.toLocaleString()} total XP` : `${m.lvInfo.inLevel} / ${m.lvInfo.span} XP to Lv ${m.lvInfo.lv + 1} (${m.totalXp.toLocaleString()} total)`}</div>
+          <div style="display:inline-block;margin-top:6px;font-size:0.74rem;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--amber-soft);color:var(--amber);">${nxtText}</div>
+        </div>
+        <label class="field-label" for="nameInput">Display Name</label>
+        <input class="text-input" id="nameInput" type="text" maxlength="24" value="${esc(state.displayName)}" />
+        <span class="field-label">Cloak Color</span>
+        <div class="pill-row" style="justify-content:flex-start;">
+          ${Object.entries(CLOAK_COLORS).map(([k, v]) => `<button type="button" class="opt-pill ${state.cloak === k ? "active" : ""}" data-action="set-cloak" data-val="${k}">${v.label}</button>`).join("")}
+        </div>
+        <span class="field-label">Hair Style</span>
+        <div class="pill-row" style="justify-content:flex-start;">
+          ${["Side-Swept", "Curly Crop", "Calm Bob"].map((lbl, idx) => `<button type="button" class="opt-pill ${state.hair === idx ? "active" : ""}" data-action="set-hair" data-val="${idx}">${lbl}</button>`).join("")}
+        </div>
+        <span class="field-label">11-Stage Evolution Gallery (Every 5 Levels)</span>
+        <div class="evo-grid">
+          ${EVO_LEVELS.map(elv => {
+            const req = getCumulativeXpForLevel(elv);
+            const unlocked = m.lvInfo.lv >= elv;
+            const isCur = m.lvInfo.tierLv === elv;
+            return `<div class="evo-tile ${unlocked ? "" : "locked"} ${isCur ? "current" : ""}">
+              ${renderAvatarSVG(elv, state.cloak, state.hair)}
+              <span><strong>Lv ${elv}</strong><br>${esc(EVO_TITLES[elv])}<br>${req.toLocaleString()} XP</span>
+            </div>`;
+          }).join("")}
+        </div>
+      `;
+      document.getElementById("avatarModal").classList.add("open");
+      document.getElementById("nameInput").addEventListener("input", (e) => {
+        state.displayName = e.target.value.trim() || "Scholar";
+        saveState();
+        updateHeader();
+      });
+    }
+
+    function openSettingsModal() {
+      const body = document.getElementById("settingsModalBody");
+      body.innerHTML = `
+        <div class="modal-head"><h3>Settings & Offline Backup</h3><button type="button" class="btn-secondary" style="padding:5px 12px;" data-close="settingsModal">Close</button></div>
+        <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">Everything lives safely in your browser's localStorage — no account needed. Export a JSON copy anytime for peace of mind.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;">
+          <button type="button" class="btn-primary" id="exportBtn">Export JSON Backup</button>
+          <label class="btn-secondary" style="cursor:pointer;">Import JSON<input type="file" accept=".json" id="importInput" style="display:none;"/></label>
+        </div>
+        <div style="border-top:1px solid var(--border);margin-top:16px;padding-top:14px;">
+          <span class="field-label" style="margin-top:0;">Reset All Progress</span>
+          <div id="resetConfirmArea">
+            <button type="button" class="btn-secondary" id="resetStep1" style="color:var(--clay);">Reset Progress…</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("settingsModal").classList.add("open");
+
+      document.getElementById("exportBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `board-checklist-backup-${TODAY_ISO}.json`;
+        a.click(); URL.revokeObjectURL(url);
+        showToast("Backup downloaded");
+      });
+
+      document.getElementById("importInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            state = { ...defaultState(), ...data };
+            saveState();
+            lastKnownLv = getLevelInfo(computeMetrics().totalXp).lv;
+            document.getElementById("settingsModal").classList.remove("open");
+            applyTheme(); render(false); syncUnlocksAndLevel(true);
+            showToast("Backup restored");
+          } catch (err) {
+            showToast("Could not read JSON file");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("resetStep1").addEventListener("click", () => {
+        document.getElementById("resetConfirmArea").innerHTML = `
+          <span style="font-size:0.82rem;color:var(--clay);margin-right:8px;">Clear all checks, trees & badges?</span>
+          <button type="button" class="btn-clay" id="resetStep2">Confirm Reset</button>
+        `;
+        document.getElementById("resetStep2").addEventListener("click", () => {
+          stopAmbientSound();
+          state = defaultState();
+          saveState();
+          activeTab = "daily";
+          selectedDayISO = TODAY_ISO;
+          selectedWeekIdx = Math.max(0, WEEKLY_DATA.findIndex(w => TODAY_ISO >= w.start && TODAY_ISO <= w.end));
+          activePhaseId = 1;
+          openInfoIds.clear();
+          lastKnownLv = 1;
+          document.getElementById("settingsModal").classList.remove("open");
+          applyTheme();
+          render(false);
+          syncUnlocksAndLevel(true);
+          showToast("All progress reset");
+        });
+      });
+    }
+
+    function openLevelUpModal(lvInfo, prevTier, newTier) {
+      document.getElementById("levelModalBody").innerHTML = `
+        <h3 style="margin:0 0 4px;">Avatar Evolved! · Level ${lvInfo.lv}</h3>
+        <p style="margin:0 0 10px;color:var(--muted);font-size:0.86rem;">New title: <strong>${esc(EVO_TITLES[newTier])}</strong></p>
+        <div class="evo-compare">
+          <div class="evo-compare-box">
+            ${renderAvatarSVG(prevTier, state.cloak, state.hair)}
+            <span style="font-size:0.7rem;color:var(--muted);font-weight:600;">Lv ${prevTier}</span>
+          </div>
+          <span class="evo-arrow">→</span>
+          <div class="evo-compare-box new">
+            ${renderAvatarSVG(newTier, state.cloak, state.hair)}
+            <span style="font-size:0.7rem;color:var(--accent-text);font-weight:700;">Lv ${newTier}</span>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" data-close="levelModal">Keep Going</button>
+      `;
+      document.getElementById("levelModal").classList.add("open");
+    }
+
+    /* ============================================================
+       MAIN RENDER & EVENTS
+       ============================================================ */
+    const mainContent = document.getElementById("mainContent");
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      const icon = document.getElementById("themeIcon");
+      icon.innerHTML = state.theme === "dark"
+        ? `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`
+        : `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+    }
+
+    function render(preserveScroll) {
+      const sy = preserveScroll ? window.scrollY : 0;
+      const strip = document.getElementById("dayStrip") || document.getElementById("weekStrip");
+      const sl = strip ? strip.scrollLeft : null;
+
+      if (activeTab === "daily") mainContent.innerHTML = renderDailyView();
+      else if (activeTab === "weekly") mainContent.innerHTML = renderWeeklyView();
+      else if (activeTab === "phases") mainContent.innerHTML = renderPhasesView();
+      else if (activeTab === "forest") mainContent.innerHTML = renderForestView();
+      else mainContent.innerHTML = renderBadgesView();
+
+      document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === activeTab));
+
+      const newStrip = document.getElementById("dayStrip") || document.getElementById("weekStrip");
+      if (newStrip && sl !== null && preserveScroll) newStrip.scrollLeft = sl;
+      if (preserveScroll) window.scrollTo({ top: sy, behavior: "instant" });
+
+      // Dynamic sliders inside Forest tab
+      const presetSlider = document.getElementById("presetSlider");
+      if (presetSlider) {
+        presetSlider.addEventListener("input", (e) => {
+          state.timer.presetMin = Number(e.target.value);
+          state.timer.targetMs = state.timer.presetMin * 60000;
+          saveState();
+          const r = document.getElementById("forestReadout");
+          if (r) r.textContent = fmtClock(state.timer.targetMs);
+        });
+      }
+      const volSlider = document.getElementById("soundVolSlider");
+      if (volSlider) {
+        volSlider.addEventListener("input", (e) => {
+          state.soundVol = Number(e.target.value);
+          if (audioGain) audioGain.gain.value = state.soundVol * 0.35;
+          saveState();
+        });
+      }
+
+      updateHeader();
+    }
+
+    function scrollSelectedChip() {
+      const el = document.querySelector(".day-chip.selected, .week-chip.selected");
+      if (el && el.scrollIntoView) el.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    }
+
+    /* Header & Global Clicks */
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => { activeTab = btn.dataset.tab; render(false); scrollSelectedChip(); });
+    });
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState(); applyTheme();
+    });
+    document.getElementById("openAvatarBtn").addEventListener("click", openAvatarModal);
+    document.getElementById("openSettingsBtn").addEventListener("click", openSettingsModal);
+    document.getElementById("miniTimerText").addEventListener("click", () => { activeTab = "forest"; render(false); });
+    document.getElementById("miniTimerToggle").addEventListener("click", () => {
+      const tm = state.timer;
+      if (tm.running) { tm.accumulatedMs += Date.now() - tm.startedAt; tm.running = false; tm.paused = true; tm.startedAt = null; stopAmbientSound(); }
+      else if (tm.paused) { tm.running = true; tm.paused = false; tm.startedAt = Date.now(); if (state.soundType !== "off") startAmbientSound(state.soundType); }
+      saveState(); updateMiniTimerPill();
+    });
+
+    document.addEventListener("click", (e) => {
+      const closeBtn = e.target.closest("[data-close]");
+      if (closeBtn) { document.getElementById(closeBtn.dataset.close).classList.remove("open"); return; }
+      if (e.target.classList.contains("modal-backdrop")) { e.target.classList.remove("open"); return; }
+
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const act = btn.dataset.action;
+
+      if (act === "toggle-check") {
+        const key = btn.dataset.key;
+        const wasDone = Boolean(state.checked[key]);
+        if (wasDone) delete state.checked[key];
+        else state.checked[key] = true;
+        saveState();
+        if (!wasDone) showToast(`+${btn.dataset.xp} XP · ${btn.dataset.subj}`);
+        render(true); syncUnlocksAndLevel(false);
+      } else if (act === "toggle-info") {
+        e.stopPropagation();
+        const key = btn.dataset.key;
+        if (openInfoIds.has(key)) openInfoIds.delete(key); else openInfoIds.add(key);
+        const box = document.getElementById(`info-${key}`);
+        if (box) { box.classList.toggle("open", openInfoIds.has(key)); btn.setAttribute("aria-expanded", openInfoIds.has(key) ? "true" : "false"); }
+      } else if (act === "select-day") {
+        selectedDayISO = btn.dataset.date; showAllDaysGrid = false; render(false); scrollSelectedChip();
+      } else if (act === "toggle-grid") {
+        showAllDaysGrid = !showAllDaysGrid; render(true);
+      } else if (act === "set-mode") {
+        state.dayMode[btn.dataset.date] = btn.dataset.mode; saveState(); render(true);
+      } else if (act === "shuffle-sq") {
+        const d = btn.dataset.date;
+        const cur = state.activityShuffle[d] !== undefined ? state.activityShuffle[d] : parseISO(d).getDate();
+        state.activityShuffle[d] = cur + 1;
+        saveState(); render(true);
+      } else if (act === "toggle-sq") {
+        const d = btn.dataset.date;
+        const was = Boolean(state.activityDone[d]);
+        if (was) delete state.activityDone[d]; else state.activityDone[d] = true;
+        saveState();
+        if (!was) showToast(`+${btn.dataset.xp} XP · Side-Quest`);
+        render(true); syncUnlocksAndLevel(false);
+      } else if (act === "show-busy-sq") {
+        state.busyShowSq[btn.dataset.date] = true; saveState(); render(true);
+      } else if (act === "select-week") {
+        selectedWeekIdx = Number(btn.dataset.widx); render(false); scrollSelectedChip();
+      } else if (act === "select-phase") {
+        activePhaseId = Number(btn.dataset.pid); render(false);
+      } else if (act === "set-cloak") {
+        state.cloak = btn.dataset.val; saveState(); openAvatarModal(); updateHeader();
+      } else if (act === "set-hair") {
+        state.hair = Number(btn.dataset.val); saveState(); openAvatarModal(); updateHeader();
+      } else if (act === "tm-mode") {
+        if (state.timer.running || state.timer.paused) return;
+        state.timer.mode = btn.dataset.val;
+        state.timer.targetMs = state.timer.presetMin * 60000;
+        saveState(); render(true);
+      } else if (act === "tm-preset") {
+        state.timer.presetMin = Number(btn.dataset.val);
+        state.timer.targetMs = state.timer.presetMin * 60000;
+        saveState(); render(true);
+      } else if (act === "tm-species") {
+        state.timer.species = btn.dataset.val; saveState(); render(true);
+      } else if (act === "tm-subj") {
+        state.timer.subject = btn.dataset.val; saveState(); render(true);
+      } else if (act === "tm-start") {
+        state.timer.running = true; state.timer.paused = false; state.timer.startedAt = Date.now(); state.timer.accumulatedMs = 0;
+        state.timer.targetMs = state.timer.presetMin * 60000;
+        if (state.soundType !== "off") startAmbientSound(state.soundType);
+        saveState(); render(true);
+      } else if (act === "tm-pause") {
+        state.timer.accumulatedMs += Date.now() - state.timer.startedAt;
+        state.timer.running = false; state.timer.paused = true; state.timer.startedAt = null;
+        stopAmbientSound(); saveState(); render(true);
+      } else if (act === "tm-resume") {
+        state.timer.running = true; state.timer.paused = false; state.timer.startedAt = Date.now();
+        if (state.soundType !== "off") startAmbientSound(state.soundType);
+        saveState(); render(true);
+      } else if (act === "tm-stop") {
+        const elapsed = getElapsedMs();
+        const mins = Math.floor(elapsed / 60000);
+        if (mins < 5) {
+          state.timer.running = false; state.timer.paused = false; state.timer.startedAt = null; state.timer.accumulatedMs = 0;
+          stopAmbientSound(); saveState(); render(true);
+          showToast("Session reset (under 5 min)");
+        } else {
+          state.timer.accumulatedMs = elapsed; state.timer.running = false; state.timer.paused = true; state.timer.startedAt = null;
+          stopAmbientSound(); saveState();
+          document.getElementById("stopModalBody").innerHTML = `
+            <div class="modal-head"><h3>Save as Young Sapling?</h3><button type="button" class="btn-secondary" style="padding:4px 10px;" data-close="stopModal">Keep Going</button></div>
+            <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">You focused for <strong>${mins} min</strong>. Plant it as a young sapling in your forest for <strong>+${mins * 2} XP</strong>, or discard cleanly.</p>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+              <button type="button" class="btn-secondary" id="discardSessionBtn">Discard</button>
+              <button type="button" class="btn-primary" id="saveSaplingBtn">Plant Sapling (+${mins * 2} XP)</button>
+            </div>
+          `;
+          document.getElementById("stopModal").classList.add("open");
+          document.getElementById("saveSaplingBtn").addEventListener("click", () => {
+            document.getElementById("stopModal").classList.remove("open");
+            completeTimerSession(elapsed, true);
+          });
+          document.getElementById("discardSessionBtn").addEventListener("click", () => {
+            state.timer.running = false; state.timer.paused = false; state.timer.startedAt = null; state.timer.accumulatedMs = 0;
+            saveState(); document.getElementById("stopModal").classList.remove("open"); render(true);
+          });
+        }
+      } else if (act === "sound-type") {
+        state.soundType = btn.dataset.val;
+        if (state.timer.running && state.soundType !== "off") startAmbientSound(state.soundType);
+        else stopAmbientSound();
+        saveState(); render(true);
+      } else if (act === "grove-filter") {
+        groveFilter = btn.dataset.val; render(true);
+      } else if (act === "select-tree") {
+        selectedTreeId = btn.dataset.tid || null; render(true);
+      }
+    });
+
+    /* Boot */
+    try {
+      applyTheme();
+      if (state.timer.running && state.timer.startedAt) {
+        // Keep wall-clock accurate across reloads
+        tickTimer();
+      }
+      syncUnlocksAndLevel(true);
+      render(false);
+      scrollSelectedChip();
+      timerInterval = setInterval(tickTimer, 1000);
+    } catch (err) {
+      console.error("Boot error:", err);
+      mainContent.innerHTML = `<section class="panel"><h3 style="margin-top:0;">Could not load checklist</h3><p style="color:var(--muted);font-size:0.88rem;">${esc(err && err.message ? err.message : String(err))}</p></section>`;
+    }
+  </script>
+
+  <script type="text/javascript">
+    if('serviceWorker' in navigator){
+        navigator.serviceWorker.register('/service-worker.js')
+        .then(()=>console.log("Service worker registered"))
+        .catch((error)=>console.log("Service worker failed", error));
+    }
+  </script>
+</body>
+</html>
